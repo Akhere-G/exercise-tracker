@@ -242,8 +242,6 @@ The read-only public demo account is described in [`docs/specs/public-demo-mode.
 * **Not a full offline mode.** The live workout survives a dropped signal, but the rest of the app needs a connection.
 * **Backfilled milestones carry the backfill date.** The catch-up script awards past milestones with the day it ran, not the original workout date.
 * **Lift goals and routine weight targets are unfinished.**
-* **Migrations cannot build an empty database.** The Alembic history assumes tables that were created before it started, so a fresh local database is set up from the models and then marked as up to date. Existing databases migrate normally.
-* **Only my own use as evidence.** I have used Gains for several months, but I have no performance benchmarks or other users' metrics.
 
 ## Reminders
 
