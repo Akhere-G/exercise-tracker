@@ -1,20 +1,24 @@
 "use client";
-import { Target } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/src/components/ui/input";
 import { updateProfile } from "@/src/features/profile/actions";
 import { useProfile } from "@/src/features/profile/components/ProfileProvider";
 import { ProfileUpdate } from "@/src/features/profile/types";
 import { toDisplayWeight, toKg } from "@/src/lib/units";
+import { SavedNotice, SettingsRow, SettingsSection } from "./SettingsSection";
+import { useSavedNotice } from "./useSavedNotice";
 
 export default function GoalsForm() {
   const profile = useProfile();
   const unit = profile.weightUnit;
+  const [saved, flashSaved] = useSavedNotice();
   // Each field saves on its own, so fields stay editable while another saves:
   // disabling them blurred the field being typed into and lost the input.
   async function save(update: ProfileUpdate) {
     const response = await updateProfile(update);
-    if (!response.success) {
+    if (response.success) {
+      flashSaved();
+    } else {
       toast.error(response.error ?? "Could not save your goals.");
     }
   }
@@ -28,17 +32,11 @@ export default function GoalsForm() {
       : toDisplayWeight(profile.targetBodyWeightKg, unit);
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-          <Target className="h-5 w-5" />
-        </div>
-        <h3 className="text-lg font-bold">Goals</h3>
-      </div>
-
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Workouts per week
+    <SettingsSection title="Goals">
+      <SettingsRow label="Workouts per week" htmlFor="goal-workouts">
         <Input
+          id="goal-workouts"
+          className="w-24 text-center"
           type="number"
           min="1"
           max="14"
@@ -50,11 +48,12 @@ export default function GoalsForm() {
             }
           }}
         />
-      </label>
+      </SettingsRow>
 
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Target body weight ({unit})
+      <SettingsRow label={`Target body weight (${unit})`} htmlFor="goal-weight">
         <Input
+          id="goal-weight"
+          className="w-24 text-center"
           type="number"
           min="0"
           step="0.1"
@@ -68,7 +67,8 @@ export default function GoalsForm() {
             }
           }}
         />
-      </label>
-    </div>
+      </SettingsRow>
+      <SavedNotice visible={saved} />
+    </SettingsSection>
   );
 }

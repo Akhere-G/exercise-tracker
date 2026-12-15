@@ -44,6 +44,18 @@ describe("training preferences", () => {
     ]);
   });
 
+  it("confirms a saved preference with a Saved notice", async () => {
+    ok();
+    const { user } = renderWithProviders(
+      <PreferencesCard personas={personas} />,
+    );
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+    await user.selectOptions(screen.getByLabelText("Weight unit"), "lb");
+
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+  });
+
   it("tells the user when a preference could not be saved", async () => {
     vi.mocked(updateProfile).mockResolvedValue({
       success: false,
