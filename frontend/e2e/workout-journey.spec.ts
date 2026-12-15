@@ -89,14 +89,14 @@ test("plan a routine, train it, and see the results everywhere", async ({
   expect(saved.duration).toBeLessThan(600);
 
   // 4. History shows it on today's date.
-  await page.getByRole("link", { name: "Workout history" }).click();
+  await page.getByRole("link", { name: "History", exact: true }).click();
   await page
     .getByRole("link", { name: `Workout on ${localDateKey()}` })
     .click();
   await expect(page).toHaveURL(new RegExp(`/workouts/summary/${workoutId}$`));
 
   // 5. Training the routine again starts from last session's weights.
-  await page.getByRole("link", { name: "Routines" }).click();
+  await page.getByRole("link", { name: "Routines", exact: true }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(
     page.getByRole("spinbutton", { name: "Set 1 weight" }),

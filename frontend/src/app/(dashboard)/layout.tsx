@@ -1,13 +1,7 @@
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/src/components/ui/navigation-menu";
 import "../globals.css";
 import { Toaster } from "@/src/components/ui/sonner";
 
-import { Calendar, ChartColumn, Cog, House, Trophy } from "lucide-react";
+import AppNav from "@/src/components/AppNav";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -28,7 +22,6 @@ export const viewport: Viewport = {
   themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default async function RootLayout({
@@ -51,50 +44,24 @@ export default async function RootLayout({
 
   return (
     <ProfileProvider profile={profile}>
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="top-right" theme="dark" richColors closeButton />
       <WorkoutOwnerGuard ownerId={ownerId} />
 
-      <div className="h-[90vh]  overflow-auto no-scrollbar">
-        {isDemo && <DemoBanner />}
-        {children}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+      <div className="flex h-dvh flex-col lg:flex-row">
+        <main id="main" className="no-scrollbar min-h-0 flex-1 overflow-auto">
+          {isDemo && <DemoBanner />}
+          {children}
+        </main>
+        <AppNav />
       </div>
 
       {exercises}
-
-      <div className="sticky bottom-0 w-screen ">
-        <NavigationMenu className="bg-secondary/95 w-screen h-[10vh] ">
-          <NavigationMenuList className="gap-2 md:gap-4 w-screen">
-            <NavigationMenuItem>
-              <NavigationMenuLink href="/workouts" aria-label="Workout history">
-                <Calendar style={{ width: "20px", height: "20px" }} />
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink
-                href="/achievements"
-                aria-label="Achievements"
-              >
-                <Trophy style={{ width: "20px", height: "20px" }} />
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink href="/routines" aria-label="Routines">
-                <House style={{ width: "20px", height: "20px" }} />
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink href="/stats" aria-label="Stats">
-                <ChartColumn style={{ width: "20px", height: "20px" }} />
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuLink href="/settings" aria-label="Settings">
-                <Cog style={{ width: "20px", height: "20px" }} />
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-          </NavigationMenuList>
-        </NavigationMenu>
-      </div>
     </ProfileProvider>
   );
 }
