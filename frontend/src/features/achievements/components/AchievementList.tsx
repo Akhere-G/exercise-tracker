@@ -3,7 +3,6 @@ import { ActionResponse } from "@/src/lib/apiTypes";
 import React, { use, useEffect, useRef, useState } from "react";
 import { track } from "@/src/features/analytics/utils";
 import {
-  ACCENTS,
   AchievementFreqTypes,
   achievementFreqTypes,
   achievementTypes,
@@ -11,7 +10,8 @@ import {
   UserAchievement,
 } from "../types";
 import AchievementCard from "./AchievementCard";
-import { Button } from "@/src/components/ui/button";
+import { cn } from "@/src/lib/componentUtils";
+import { PR_TYPES } from "../../exercises/types";
 
 interface AchievementListProps {
   achievementsPromise: Promise<ActionResponse<UserAchievement[]>>;
@@ -57,11 +57,26 @@ export default function AchievementList({
       </div>
     );
   }
+  // From "All", a type narrows the list to that type; further types add to it,
+  // and removing the last one goes back to "All".
+  const toggleFilter = (type: string) =>
+    setSelectedFilters((prev) => {
+      const everythingShown = Object.values(prev).every(Boolean);
+      const next = Object.fromEntries(
+        Object.keys(prev).map((key) => [
+          key,
+          everythingShown
+            ? key === type
+            : key === type
+              ? !prev[key]
+              : prev[key],
+        ]),
+      );
+      return Object.values(next).some(Boolean)
+        ? next
+        : Object.fromEntries(Object.keys(prev).map((key) => [key, true]));
+    });
   const allFiltersSelected = Object.values(selectedFilters).every(Boolean);
-  const oneFilterSelected =
-    Object.values(selectedFilters)
-      .map(Number)
-      .reduce((a, b) => a + b) === 1;
 
   const filteredAchievements = response.data.filter(
     (a) =>
@@ -75,67 +90,95 @@ export default function AchievementList({
 
   if (response.data.length === 0) {
     return (
-      <div className=" mt-4">
-        {response.data.length === 0 && (
-          <div className="px-4 py-14 w-full text-center border-2 border-muted rounded-md text-secondary-foreground text-2xl">
-            <p>None</p>
-          </div>
-        )}
+      <div className="mt-8 text-center">
+        <p className="font-medium">No achievements yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Finish a workout to set your first personal record.
+        </p>
       </div>
     );
   }
 
+  const groupOf = (a: UserAchievement) =>
+    PR_TYPES.includes(a.achievement.type)
+      ? "Personal records"
+      : isMilestone(a.achievement.type)
+        ? "Milestones"
+        : "Streaks";
+  const groups = ["Personal records", "Streaks", "Milestones"]
+    .map((title) => ({
+      title,
+      items: filteredAchievements.filter((a) => groupOf(a) === title),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const countOf = (type: string) =>
+    response.data.filter((a) =>
+      type === "milestone"
+        ? isMilestone(a.achievement.type)
+        : type === "streak"
+          ? a.achievement.type in achievementFreqTypes
+          : a.achievement.type === type,
+    ).length;
+
+  const chipClass = (selected: boolean) =>
+    cn(
+      "min-h-10 rounded-lg px-3 text-sm font-medium transition-colors",
+      selected
+        ? "bg-secondary text-foreground"
+        : "text-muted-foreground hover:text-foreground",
+    );
+
   return (
-    <div className=" mt-4">
-      <div>
-        <div className="flex gap-2 mb-2 flex-wrap">
-          <Button
-            variant="secondary"
-            className={`border-l-white ${allFiltersSelected ? "" : "opacity-50"}`}
-            onClick={() =>
-              setSelectedFilters((prev) =>
-                Object.fromEntries(
-                  Object.entries(prev).map(([k]) => [k, true]),
-                ),
-              )
-            }
-          >
-            All
-          </Button>
-          {filterTypes.map(({ text, type }) => {
-            const { border } = ACCENTS[type as keyof typeof ACCENTS];
+    <div className="mt-4">
+      <div
+        role="group"
+        aria-label="Filter achievements"
+        className="flex flex-wrap gap-1"
+      >
+        <button
+          type="button"
+          aria-pressed={allFiltersSelected}
+          className={chipClass(allFiltersSelected)}
+          onClick={() =>
+            setSelectedFilters((prev) =>
+              Object.fromEntries(Object.entries(prev).map(([k]) => [k, true])),
+            )
+          }
+        >
+          All {response.data.length}
+        </button>
+        {filterTypes
+          .filter(({ type }) => countOf(type) > 0)
+          .map(({ text, type }) => {
             const isSelected =
+              !allFiltersSelected &&
               selectedFilters[type as keyof typeof selectedFilters];
 
             return (
-              <Button
-                variant="secondary"
-                className={`${border} ${isSelected ? "" : "opacity-50"}`}
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                className={chipClass(isSelected)}
                 key={type}
-                onClick={() =>
-                  setSelectedFilters((prev) => {
-                    return Object.fromEntries(
-                      Object.entries(prev).map(([k, v]) =>
-                        k === type ? [k, !v || oneFilterSelected] : [k, v],
-                      ),
-                    );
-                  })
-                }
+                onClick={() => toggleFilter(type)}
               >
-                {text}
-              </Button>
+                {text} {countOf(type)}
+              </button>
             );
           })}
-        </div>
-
-        <div className="grid gap-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {filteredAchievements.map((achievement) => (
-            <div key={achievement.id} className="">
-              <AchievementCard achievement={achievement} />
-            </div>
-          ))}
-        </div>
       </div>
+
+      {groups.map((group) => (
+        <section key={group.title} className="mt-6">
+          <h2 className="text-base">{group.title}</h2>
+          <ul className="mt-1 divide-y divide-border border-y border-border">
+            {group.items.map((achievement) => (
+              <AchievementCard key={achievement.id} achievement={achievement} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

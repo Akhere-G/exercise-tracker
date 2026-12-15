@@ -3,7 +3,7 @@ import React from "react";
 
 export default function AchievementSkeleton() {
   return (
-    <div className="container">
+    <div className="page">
       <h2 className="text-2xl bg-muted animate-pulse w-37 h-8 "></h2>
       <div className=" mt-4">
         <div>
