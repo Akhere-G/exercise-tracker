@@ -6,6 +6,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/src/components/ui/tabs";
+import Link from "next/link";
+import EmptyState from "@/src/components/EmptyState";
+import PageHeader from "@/src/components/PageHeader";
+import { Button } from "@/src/components/ui/button";
+import StartRoutineButton from "../components/StartRoutineButton";
 import RoutineDetails from "./components/RoutineDetails";
 import RoutineStats from "./components/RoutineStats";
 import RoutineHistory from "./components/RoutineHistory";
@@ -32,22 +37,40 @@ export default async function RoutineData({
     transition-colors duration-500`;
   if (!routine || !stats) {
     return (
-      <div className="container">
-        <h2>Routine not found</h2>
+      <div className="page">
+        <EmptyState
+          title="Routine not found"
+          description="It may have been deleted."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/routines">Back to routines</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
   return (
     <div>
-      <div className="container">
-        <h2 className="text-2xl">{routine.name}</h2>
+      <div className="page">
+        <PageHeader
+          title={routine.name}
+          actions={
+            <div className="flex items-center gap-2">
+              <Button asChild variant="outline">
+                <Link href={`/routines/edit/${routine.id}`}>Edit</Link>
+              </Button>
+              <StartRoutineButton routineId={routine.id} />
+            </div>
+          }
+        />
         <p className=" flex gap-0 items-center text-sm text-muted-foreground">
           <RoutineSchedule day={routine.day} startTime={routine.startTime} />
         </p>
       </div>
       <Tabs defaultValue="details">
-        <div className="container py-0 px-3">
-          <TabsList className="container bg-transparent mx-0">
+        <div className="page py-0 px-3">
+          <TabsList className="page bg-transparent mx-0">
             <TabsTrigger value="details" className={tabClasses}>
               Details
             </TabsTrigger>

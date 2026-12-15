@@ -12,7 +12,7 @@ export default async function BuildRoutinePage() {
     : undefined;
 
   return (
-    <div className="container flex flex-col gap-6">
+    <div className="page flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight">Build with AI</h1>
         <p className="text-muted-foreground">

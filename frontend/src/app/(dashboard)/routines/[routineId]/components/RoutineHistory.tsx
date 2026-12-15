@@ -30,7 +30,7 @@ export default function RoutineHistory({
   stats: WorkoutStats;
 }) {
   return (
-    <div className="container flex flex-col gap-3 py-4 px-3 max-w-5xl mx-auto">
+    <div className="page flex flex-col gap-3 py-4 px-3 max-w-5xl mx-auto">
       {workouts.map((workout) => (
         <WorkoutCard key={workout.id} workout={workout} />
       ))}

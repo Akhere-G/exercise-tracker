@@ -90,7 +90,7 @@ export default function RoutineStats({
   const enduranceSets = allSets.filter((s) => (s.reps || 0) >= 13).length;
 
   return (
-    <div className="container">
+    <div className="page">
       <div className="flex flex-wrap gap-4 mb-6">
         {maxVolume > 0 && (
           <ExerciseStat

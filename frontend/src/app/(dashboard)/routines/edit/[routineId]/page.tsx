@@ -22,7 +22,7 @@ export default async function EditRoutinePage({
 
   if (!routine) {
     return (
-      <div className="container">
+      <div className="page">
         <h2>Routine not found</h2>
       </div>
     );
@@ -37,7 +37,7 @@ export default async function EditRoutinePage({
   };
 
   return (
-    <div className="container relative">
+    <div className="page relative">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">Edit Routine</CardTitle>

@@ -1,3 +1,8 @@
+import Link from "next/link";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
+import PageHeader from "@/src/components/PageHeader";
+import { Button } from "@/src/components/ui/button";
 import { getAllRoutines } from "@/src/features/routines/queries";
 import RoutineCard from "./components/RoutineCard";
 import CreateRoutineLink from "./components/CreateRoutineLink";
@@ -20,29 +25,42 @@ export default async function Routines() {
   const routines = response.success ? response.data : [];
 
   return (
-    <div className="container flex flex-col gap-4">
-      <h2 className="text-2xl">Routines</h2>
+    <div className="page flex flex-col gap-6">
+      <PageHeader title="Routines" actions={<CreateRoutineLink />} />
+      <StoredWorkout />
       {deloadResponse.success && (
         <DeloadBanner assessment={deloadResponse.data} />
       )}
       {goalsResponse.success && (
         <GoalsCard goals={goalsResponse.data} unit={unit} />
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-        {routines.length === 0 ? (
-          <div>
-            <h3 className="text-center">No routines yet</h3>
-          </div>
-        ) : (
-          routines.map((routine) => (
+      {!response.success ? (
+        <ErrorState
+          title="Could not load your routines"
+          description={response.error}
+        />
+      ) : routines.length === 0 ? (
+        <EmptyState
+          title="No routines yet"
+          description="A routine is a saved list of exercises you can start in one tap."
+          action={
+            <Button asChild>
+              <Link href="/routines/create">Create your first routine</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {routines.map((routine) => (
             <RoutineCard key={routine.id} routine={routine} />
-          ))
-        )}
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4 text-sm">
+        <StartEmptyWorkoutButton />
+        <Link href="/routines/build">Build with AI</Link>
+        <Link href="/programs">Browse programs</Link>
       </div>
-      <StartEmptyWorkoutButton />
-
-      <CreateRoutineLink />
-      <StoredWorkout />
       <NotificationsPrompt />
     </div>
   );

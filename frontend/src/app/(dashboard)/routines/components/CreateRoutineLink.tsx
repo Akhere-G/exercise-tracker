@@ -1,18 +1,19 @@
 "use client";
 import { track } from "@/src/features/analytics/utils";
 import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Button } from "@/src/components/ui/button";
 
 export default function CreateRoutineLink() {
   return (
-    <div className="flex flex-col gap-2 text-center">
+    <Button asChild variant="outline">
       <Link
         href="/routines/create"
         onClick={() => track("click_create_routine")}
       >
-        Add New Routine
+        <Plus aria-hidden="true" />
+        New routine
       </Link>
-      <Link href="/routines/build">Build with AI</Link>
-      <Link href="/programs">Browse programs</Link>
-    </div>
+    </Button>
   );
 }

@@ -23,7 +23,11 @@ export default function StartEmptyWorkoutButton() {
   };
   return (
     <>
-      <Button variant="ghost" onClick={handleClick}>
+      <Button
+        variant="link"
+        className="h-auto p-0 text-sm"
+        onClick={handleClick}
+      >
         Start Empty Workout
       </Button>
       <StartWorkoutDialog

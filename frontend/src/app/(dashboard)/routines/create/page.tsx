@@ -13,7 +13,7 @@ import {
 
 export default async function CreateRoutinePage() {
   return (
-    <div className="container relative">
+    <div className="page relative">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">Create Routine</CardTitle>

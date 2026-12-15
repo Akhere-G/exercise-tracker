@@ -145,7 +145,28 @@ describe("routine form", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("name is a required field")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Some fields need attention",
+    );
     expect(submitAction).not.toHaveBeenCalled();
+  });
+
+  it("tells the user when saving throws instead of failing silently", async () => {
+    submitAction.mockRejectedValue(new Error("network down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user } = renderForm();
+    await user.type(screen.getByLabelText("Name"), "Push day");
+    await addExercises(user, ["Push Up"]);
+    await user.type(within(card("Push Up")).getByLabelText("Reps"), "15");
+
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining("Could not save the routine"),
+      ),
+    );
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("requires reps for rep-based exercises", async () => {

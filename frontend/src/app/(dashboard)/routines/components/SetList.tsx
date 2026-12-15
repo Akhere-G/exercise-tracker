@@ -2,9 +2,7 @@
 
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
-import TimeInput, {
-  SET_TIME_INPUT_CLASS,
-} from "@/src/components/ui/timeInput";
+import TimeInput, { SET_TIME_INPUT_CLASS } from "@/src/components/ui/timeInput";
 import { Check } from "lucide-react";
 import { ActiveSet, Exercise, useWorkout } from "@/src/features/workout/store";
 import { Routine, RoutineItem } from "@/src/features/routines/types";
@@ -178,7 +176,8 @@ function SetRow({
       if (shouldRest) {
         const restFor = (e: Exercise) =>
           e.restSecs ?? restSettings[e.id] ?? null;
-        const round = group !== null ? getSupersetMembers(newExercises, group) : [];
+        const round =
+          group !== null ? getSupersetMembers(newExercises, group) : [];
         const restSecs =
           restFor(current) ??
           round.map(restFor).find((secs) => secs !== null) ??
@@ -357,7 +356,12 @@ export default function SetList({ routine }: { routine: Routine | null }) {
     setWorkoutData({
       exercises: exercises.map((e) =>
         e.id === currentExerciseId
-          ? { ...e, sets: e.sets.concat(getNewSet(e, routineItems[e.id], previousSets[e.id])) }
+          ? {
+              ...e,
+              sets: e.sets.concat(
+                getNewSet(e, routineItems[e.id], previousSets[e.id]),
+              ),
+            }
           : e,
       ),
     });

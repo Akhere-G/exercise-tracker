@@ -2,7 +2,7 @@ import { Card } from "@/src/components/card";
 
 export default function RoutinesSkeleton() {
   return (
-    <div className="container flex flex-col gap-4">
+    <div className="page flex flex-col gap-4">
       <div className="h-8 w-24 bg-muted animate-pulse rounded" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
         {[1, 2, 3, 4, 5, 6].map((i) => (
