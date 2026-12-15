@@ -19,11 +19,7 @@ const METRICS = [
 ] as const;
 
 type Metric = (typeof METRICS)[number]["value"];
-const COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-];
+const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 const MAX_EXERCISES = 3;
 
 export default function ExerciseCompare({
@@ -58,7 +54,9 @@ export default function ExerciseCompare({
     return value === null ? null : toDisplayWeight(value, unit);
   };
 
-  const days = [...new Set(series.flatMap((s) => s.sessions.map((x) => x.day)))].sort();
+  const days = [
+    ...new Set(series.flatMap((s) => s.sessions.map((x) => x.day))),
+  ].sort();
   const data = days.map((day) => ({
     x: formatWeekLabel(day),
     ...Object.fromEntries(
@@ -79,11 +77,16 @@ export default function ExerciseCompare({
             key={s.exerciseId}
             className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm"
           >
-            <span className="h-2 w-2 rounded-full" style={{ background: COLORS[i] }} />
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ background: COLORS[i] }}
+            />
             {s.name}
             <button
               aria-label={`Remove ${s.name}`}
-              onClick={() => go(selectedIds.filter((id) => id !== s.exerciseId))}
+              onClick={() =>
+                go(selectedIds.filter((id) => id !== s.exerciseId))
+              }
             >
               <X size={12} />
             </button>

@@ -10,10 +10,16 @@ const STATUS_LABEL = {
 
 const formatSince = (hours: number | null) => {
   if (hours === null) return "Not trained this week";
-  return hours < 48 ? `${Math.round(hours)}h ago` : `${Math.round(hours / 24)}d ago`;
+  return hours < 48
+    ? `${Math.round(hours)}h ago`
+    : `${Math.round(hours / 24)}d ago`;
 };
 
-export default function RecoveryView({ recovery }: { recovery: MuscleRecovery[] }) {
+export default function RecoveryView({
+  recovery,
+}: {
+  recovery: MuscleRecovery[];
+}) {
   const data = getRecoveryBodyData(recovery);
 
   return (

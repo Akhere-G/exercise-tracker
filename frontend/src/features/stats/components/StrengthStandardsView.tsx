@@ -71,11 +71,13 @@ export default function StrengthStandardsView({
                   </p>
                 </>
               )}
-              {!lift.level && lift.estimatedOneRepMax !== null && standards.bodyWeightKg !== null && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Not yet at beginner level.
-                </p>
-              )}
+              {!lift.level &&
+                lift.estimatedOneRepMax !== null &&
+                standards.bodyWeightKg !== null && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Not yet at beginner level.
+                  </p>
+                )}
             </li>
           );
         })}

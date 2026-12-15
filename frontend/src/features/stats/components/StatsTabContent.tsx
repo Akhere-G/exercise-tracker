@@ -41,8 +41,16 @@ export default async function StatsTabContent({
       ]);
       return (
         <div className="mt-4 flex flex-col gap-10 pb-8">
-          {volume.success ? <MuscleVolumeView volume={volume.data} /> : <Failed what="muscle volume" />}
-          {recovery.success ? <RecoveryView recovery={recovery.data} /> : <Failed what="recovery" />}
+          {volume.success ? (
+            <MuscleVolumeView volume={volume.data} />
+          ) : (
+            <Failed what="muscle volume" />
+          )}
+          {recovery.success ? (
+            <RecoveryView recovery={recovery.data} />
+          ) : (
+            <Failed what="recovery" />
+          )}
         </div>
       );
     }

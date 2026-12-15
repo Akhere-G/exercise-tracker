@@ -2,7 +2,11 @@ import Link from "next/link";
 import { Card, CardContent } from "@/src/components/card";
 import { TopExercise } from "../types";
 
-export default function TopExercises({ exercises }: { exercises: TopExercise[] }) {
+export default function TopExercises({
+  exercises,
+}: {
+  exercises: TopExercise[];
+}) {
   if (exercises.length === 0) return null;
 
   return (
