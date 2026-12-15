@@ -3,8 +3,8 @@ import AchievementSkeleton from "../../achievements/components/AchievementSkelet
 
 export default function WorkoutSummarySkeleton() {
   return (
-    <div className="flex w-screen justify-center">
-      <div className="container animate-pulse">
+    <div className="flex w-full justify-center">
+      <div className="page animate-pulse">
         <div className="mb-5 flex items-center justify-between">
           <div className="h-15 w-48 rounded bg-muted " />
         </div>

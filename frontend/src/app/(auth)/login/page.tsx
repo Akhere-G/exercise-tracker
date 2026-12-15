@@ -51,7 +51,7 @@ export default function Login() {
     }
   };
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">Login</CardTitle>

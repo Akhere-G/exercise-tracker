@@ -7,7 +7,7 @@ import {
 
 export default function RegisterSkeleton() {
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">

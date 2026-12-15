@@ -16,7 +16,7 @@ export default function ExerciseAchievements({
   achievementsPromise: Promise<ActionResponse<UserAchievement[]>>;
 }) {
   return (
-    <div className="container p-0.5">
+    <div className="page p-0.5">
       <Suspense fallback={<AchievementSkeleton />}>
         <AchievementList achievementsPromise={achievementsPromise} />
       </Suspense>

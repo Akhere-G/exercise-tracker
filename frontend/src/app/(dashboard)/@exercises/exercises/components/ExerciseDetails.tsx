@@ -48,7 +48,7 @@ export default function ExerciseDetails({
               achievementsPromise={achievementsPromise}
             />
           ) : (
-            <div className="container">
+            <div className="page">
               <p>Not Found</p>
             </div>
           )}
@@ -94,7 +94,7 @@ function ExerciseDetail({
         />
       </div>
 
-      <div className="container">
+      <div className="page">
         <h2 className="text-2xl">{name}</h2>
         <div className="flex justify-between">
           <p className="flex items-center text-muted-foreground capitalize ">

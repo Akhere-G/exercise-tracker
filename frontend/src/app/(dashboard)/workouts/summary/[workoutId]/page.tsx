@@ -96,8 +96,8 @@ export default async function WorkoutSummary({
     ? new Date(workout.completedAt).toDateString()
     : "";
   return (
-    <div className="flex justify-center w-screen">
-      <div className="container">
+    <div className="flex justify-center w-full">
+      <div className="page">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl">
             {first ? "Workout Complete" : completedDate}

@@ -2,7 +2,7 @@ export default function WorkoutsSkeleton() {
   return (
     <div className="">
       <div className="flex items-center justify-between mb-6">
-        <div className="container flex items-center gap-2">
+        <div className="page flex items-center gap-2">
           <div className="h-5 w-5 bg-muted animate-pulse rounded" />
           <div className="h-8 w-40 bg-muted animate-pulse rounded" />
         </div>

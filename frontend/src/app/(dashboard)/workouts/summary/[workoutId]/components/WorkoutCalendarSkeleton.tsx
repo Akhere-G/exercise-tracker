@@ -1,7 +1,7 @@
 export default function WorkoutCalendarSkeleton() {
   return (
-    <div className="flex justify-center w-screen">
-      <div className="container">
+    <div className="flex justify-center w-full">
+      <div className="page">
         <div className="h-8 w-48 bg-muted animate-pulse rounded mb-4" />
         <div className="h-8 w-full bg-muted animate-pulse rounded mb-4" />
         <div className="flex gap-4 flex-wrap">

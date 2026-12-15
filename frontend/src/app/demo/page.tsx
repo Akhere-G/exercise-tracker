@@ -13,6 +13,7 @@ export default function DemoPage() {
       const res = await demoLoginAction();
       if (!res.success) {
         setError(res.error ?? "Could not start demo");
+        setLoading(false);
       } else {
         setLoading(false);
         redirect("/routines");
@@ -21,26 +22,35 @@ export default function DemoPage() {
     start();
   }, []);
 
+  if (error) {
+    return (
+      <div className="page flex w-full flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-2xl">Could not start the demo</h1>
+        <p role="alert" className="text-muted-foreground">
+          {error}
+        </p>
+        <div className="flex gap-4">
+          <a href="/demo" className="underline">
+            Try again
+          </a>
+          <Link href="/">Return home</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
-      <div className="container text-center justify-center items-center w-full flex flex-col gap-4">
-        <h2 className="title">Loading demo...</h2>
+      <div className="page text-center justify-center items-center w-full flex flex-col gap-4">
+        <h1 className="text-2xl">Loading demo…</h1>
         <Loader2 className="animate-spin" />
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="container text-center justify-center items-center w-full flex flex-col gap-4">
-        <h2 className="title">{error ?? "Sorry, something went wrong...."}</h2>
-        <Link href="/">Return home?</Link>
-      </div>
-    );
-  }
   return (
-    <div className="container text-center justify-center items-center w-full flex flex-col gap-4">
-      <h2 className="title">Starting demo </h2>
+    <div className="page text-center justify-center items-center w-full flex flex-col gap-4">
+      <h1 className="text-2xl">Starting demo…</h1>
       <Loader2 className="animate-spin" />
     </div>
   );

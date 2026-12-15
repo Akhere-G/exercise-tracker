@@ -7,7 +7,7 @@ import {
 
 export default function LoginSkeleton() {
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">

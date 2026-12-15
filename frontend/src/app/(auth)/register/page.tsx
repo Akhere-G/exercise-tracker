@@ -67,7 +67,7 @@ export default function Register() {
     }
   };
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">Register</CardTitle>
