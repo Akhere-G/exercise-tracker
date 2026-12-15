@@ -268,7 +268,7 @@ export default function WorkoutClientProvider({
   const canComplete = isWorkoutCompleted(exercises) && exercises.length > 0;
   return (
     <WorkoutContextProvider value={contextValue}>
-    <div className="relative  h-[90vh] flex flex-1 flex-col justify-between">
+    <div className="relative  h-full min-h-0 flex flex-1 flex-col justify-between">
       <div>
         <ExerciseList />
         <ExerciseDetails

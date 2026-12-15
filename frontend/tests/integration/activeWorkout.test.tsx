@@ -515,3 +515,56 @@ describe("empty workout", () => {
     expect(savedWorkout().duration).toBeLessThan(60);
   });
 });
+
+describe("exercise strip", () => {
+  const tile = (exercise: { name: string }) =>
+    screen.getByRole("button", { name: exercise.name });
+
+  it("a single click switches to another exercise without opening its details", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+    expect(tile(benchPress)).toHaveAttribute("aria-current", "step");
+
+    await user.click(tile(pushUp));
+
+    expect(tile(pushUp)).toHaveAttribute("aria-current", "step");
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("a double click opens the details of the exercise exactly once", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+
+    await user.dblClick(tile(pushUp));
+
+    expect(tile(pushUp)).toHaveAttribute("aria-current", "step");
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith(`/exercises/${pushUp.id}`);
+  });
+
+  it("clicking the selected exercise opens its details", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+
+    await user.click(tile(benchPress));
+
+    expect(router.push).toHaveBeenCalledWith(`/exercises/${benchPress.id}`);
+  });
+
+  it("shows a visible Finish workout button once a set is complete", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+    expect(
+      screen.queryByRole("button", { name: "Finish workout" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole("button", { name: "Complete set" })[0],
+    );
+
+    await user.click(screen.getByRole("button", { name: "Finish workout" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Finish workout?" }),
+    ).toBeInTheDocument();
+  });
+});

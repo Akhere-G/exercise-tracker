@@ -1,6 +1,6 @@
 export default function ActiveWorkoutSkeleton() {
   return (
-    <div className="relative h-[90vh] flex flex-1 flex-col justify-between">
+    <div className="relative h-full min-h-0 flex flex-1 flex-col justify-between">
       <div>
         <div className="h-20 w-full bg-muted animate-pulse rounded mb-4" />
         <div className="ml-4 mt-6 h-6 w-32 bg-muted animate-pulse rounded" />
