@@ -17,7 +17,7 @@ export default function ProgressNav() {
   return (
     <nav
       aria-label="Progress sections"
-      className="mt-4 flex gap-6 overflow-x-auto border-b border-border"
+      className="no-scrollbar mt-4 flex gap-6 overflow-x-auto border-b border-border"
     >
       {SECTIONS.map(({ href, label }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);

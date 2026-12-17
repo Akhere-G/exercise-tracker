@@ -21,6 +21,8 @@ const METRICS = [
 type Metric = (typeof METRICS)[number]["value"];
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 const MAX_EXERCISES = 3;
+// Each line also differs by pattern, so the chart does not rely on colour.
+const DASHES = [undefined, "8 4", "2 4"];
 
 export default function ExerciseCompare({
   series,
@@ -67,9 +69,27 @@ export default function ExerciseCompare({
     ),
   }));
 
+  const unitSuffix = metric === "volume" ? "" : ` ${unit}`;
+  const lastPoints = series.map((s) => {
+    const sessions = s.sessions.filter((x) => read(x) !== null);
+    const last = sessions.sort((a, b) => a.day.localeCompare(b.day)).at(-1);
+    return {
+      name: s.name,
+      day: last?.day ?? null,
+      value: last ? read(last) : null,
+    };
+  });
+  const chartSummary = lastPoints
+    .map((point) =>
+      point.value === null
+        ? `${point.name}: no sets`
+        : `${point.name}: latest ${point.value}${unitSuffix}`,
+    )
+    .join(". ");
+
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="text-xl">Compare exercises</h3>
+      <h2 className="text-base">Compare exercises</h2>
 
       <div className="flex flex-wrap gap-2">
         {series.map((s, i) => (
@@ -77,12 +97,21 @@ export default function ExerciseCompare({
             key={s.exerciseId}
             className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm"
           >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ background: COLORS[i] }}
-            />
+            <svg width="20" height="4" aria-hidden>
+              <line
+                x1="0"
+                y1="2"
+                x2="20"
+                y2="2"
+                stroke={COLORS[i]}
+                strokeWidth="3"
+                strokeDasharray={DASHES[i]}
+              />
+            </svg>
             {s.name}
             <button
+              type="button"
+              className="-mr-2 flex size-8 items-center justify-center rounded-full"
               aria-label={`Remove ${s.name}`}
               onClick={() =>
                 go(selectedIds.filter((id) => id !== s.exerciseId))
@@ -97,6 +126,7 @@ export default function ExerciseCompare({
       {series.length < MAX_EXERCISES && (
         <div className="relative max-w-sm">
           <Input
+            aria-label="Add an exercise"
             placeholder="Add an exercise…"
             value={query}
             onChange={(e) => search(e.target.value)}
@@ -120,11 +150,12 @@ export default function ExerciseCompare({
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div role="group" aria-label="Metric" className="flex flex-wrap gap-1">
         {METRICS.map((m) => (
           <Button
             key={m.value}
-            variant={m.value === metric ? "default" : "secondary"}
+            variant={m.value === metric ? "secondary" : "ghost"}
+            aria-pressed={m.value === metric}
             onClick={() => setMetric(m.value)}
           >
             {m.label}
@@ -139,41 +170,67 @@ export default function ExerciseCompare({
             : "No sets logged for these exercises in this period."}
         </p>
       ) : (
-        <LineChart
-          style={{ width: "100%", maxWidth: "700px", aspectRatio: 1.618 }}
-          responsive
-          data={data}
-          margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
-        >
-          <XAxis dataKey="x" stroke="var(--color-secondary-foreground)" />
-          <YAxis width="auto" stroke="var(--color-secondary-foreground)" />
-          <Tooltip
-            formatter={(value, name) => [
-              `${value}${metric === "volume" ? "" : ` ${unit}`}`,
-              name,
-            ]}
-            contentStyle={{
-              backgroundColor: "var(--color-card, #fff)",
-              borderColor: "var(--color-border, #e2e8f0)",
-              borderRadius: "0.5rem",
-            }}
-            itemStyle={{ color: "var(--color-foreground)" }}
-            labelStyle={{ color: "var(--color-muted-foreground)" }}
-          />
-          <Legend wrapperStyle={{ color: "var(--color-foreground)" }} />
-          {series.map((s, i) => (
-            <Line
-              key={s.exerciseId}
-              dataKey={`s${s.exerciseId}`}
-              name={s.name}
-              stroke={COLORS[i]}
-              strokeWidth={2}
-              connectNulls
-              dot={{ r: 4, fill: COLORS[i], stroke: COLORS[i] }}
-              activeDot={{ r: 6, fill: COLORS[i], stroke: COLORS[i] }}
+        <figure className="m-0">
+          <figcaption className="sr-only">{chartSummary}</figcaption>
+          <LineChart
+            style={{ width: "100%", maxWidth: "700px", aspectRatio: 1.618 }}
+            responsive
+            data={data}
+            margin={{ top: 16, right: 40, left: 0, bottom: 5 }}
+          >
+            <XAxis dataKey="x" stroke="var(--color-secondary-foreground)" />
+            <YAxis width="auto" stroke="var(--color-secondary-foreground)" />
+            <Tooltip
+              formatter={(value, name) => [
+                `${value}${metric === "volume" ? "" : ` ${unit}`}`,
+                name,
+              ]}
+              contentStyle={{
+                backgroundColor: "var(--color-card, #fff)",
+                borderColor: "var(--color-border, #e2e8f0)",
+                borderRadius: "0.5rem",
+              }}
+              itemStyle={{ color: "var(--color-foreground)" }}
+              labelStyle={{ color: "var(--color-muted-foreground)" }}
             />
-          ))}
-        </LineChart>
+            <Legend
+              iconType="plainline"
+              wrapperStyle={{ color: "var(--color-foreground)" }}
+            />
+            {series.map((s, i) => (
+              <Line
+                key={s.exerciseId}
+                dataKey={`s${s.exerciseId}`}
+                name={s.name}
+                stroke={COLORS[i]}
+                strokeWidth={2}
+                strokeDasharray={DASHES[i]}
+                connectNulls
+                label={(point: {
+                  x?: number | string;
+                  y?: number | string;
+                  index?: number;
+                  value?: unknown;
+                }) =>
+                  point.index === days.indexOf(lastPoints[i].day ?? "") ? (
+                    <text
+                      key={`end-${s.exerciseId}`}
+                      x={Number(point.x) + 6}
+                      y={Number(point.y) - 6}
+                      className="fill-foreground text-xs tabular-nums"
+                    >
+                      {String(point.value)}
+                    </text>
+                  ) : (
+                    <g key={`point-${s.exerciseId}-${point.index}`} />
+                  )
+                }
+                dot={{ r: 4, fill: COLORS[i], stroke: COLORS[i] }}
+                activeDot={{ r: 6, fill: COLORS[i], stroke: COLORS[i] }}
+              />
+            ))}
+          </LineChart>
+        </figure>
       )}
     </section>
   );
