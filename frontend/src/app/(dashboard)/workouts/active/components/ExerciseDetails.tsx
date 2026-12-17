@@ -15,6 +15,7 @@ import {
   getActiveSupersetGroup,
   getDefaultSets,
   isExerciseCompleted,
+  isWorkoutCompleted,
   linkWithNext,
   unlinkSuperset,
 } from "@/src/features/workout/utils";
@@ -29,6 +30,7 @@ import {
   DialogTitle,
 } from "@/src/components/ui/dialog";
 import { useRouter } from "next/navigation";
+import { moveItem } from "@/src/lib/reorder";
 import { track } from "@/src/features/analytics/utils";
 import ProgressionChip from "@/src/features/progression/components/ProgressionChip";
 
@@ -92,6 +94,13 @@ export default function ExerciseDetails({
     setIsExerciseModalOpen(false);
   }
 
+  // The same reorder as dragging the exercise strip, without the gesture.
+  function moveCurrentExercise(offset: -1 | 1) {
+    setWorkoutData({
+      exercises: moveItem(exercises, currentIndex, currentIndex + offset),
+    });
+  }
+
   function removeLastSet() {
     const updatedExercises = exercises.map((e) =>
       e.id === currentExerciseId ? { ...e, sets: e.sets.slice(0, -1) } : e,
@@ -141,7 +150,7 @@ export default function ExerciseDetails({
                 setCancelModalOpen(true);
               }}
             >
-              Cancel Workout
+              Cancel workout
             </Button>
           </div>
         ) : (
@@ -160,7 +169,8 @@ export default function ExerciseDetails({
               <ProgressionChip exercise={currentExercise} />
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {canComplete && (
+              {/* Once every set is done the large button at the bottom takes over. */}
+              {canComplete && !isWorkoutCompleted(exercises) && (
                 <Button
                   size="sm"
                   disabled={isCompleting}
@@ -184,8 +194,18 @@ export default function ExerciseDetails({
                   >
                     Details
                   </DropdownMenuItem>
+                  {currentIndex > 0 && (
+                    <DropdownMenuItem onClick={() => moveCurrentExercise(-1)}>
+                      Move earlier
+                    </DropdownMenuItem>
+                  )}
+                  {canLinkWithNext && (
+                    <DropdownMenuItem onClick={() => moveCurrentExercise(1)}>
+                      Move later
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={removeLastSet}>
-                    Remove Last set
+                    Remove last set
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setRestModalOpen(true)}>
                     Rest time…
@@ -218,23 +238,23 @@ export default function ExerciseDetails({
                   <DropdownMenuItem
                     onClick={() => setIsExerciseModalOpen(true)}
                   >
-                    Replace Exercise
+                    Replace exercise
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     variant="destructive"
                     onClick={() => setRemoveModalOpen(true)}
                   >
-                    Remove Exercise
+                    Remove exercise
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     variant="destructive"
                     onClick={() => setCancelModalOpen(true)}
                   >
-                    Cancel Workout
+                    Cancel workout
                   </DropdownMenuItem>
                   {canComplete && (
                     <DropdownMenuItem onClick={() => setFinishModalOpen(true)}>
-                      Finish Workout
+                      Finish workout
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -294,7 +314,7 @@ export default function ExerciseDetails({
             <DialogFooter>
               <DialogClose>Continue workout</DialogClose>
               <Button variant="destructive" onClick={cancelWorkout}>
-                Cancel Workout
+                Cancel workout
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -317,7 +337,7 @@ export default function ExerciseDetails({
             onClose={() => setIsExerciseModalOpen(false)}
             onSelect={replaceExercise}
             selectMany={false}
-            title="Replace Exercise"
+            title="Replace exercise"
             submitBtnText="Replace"
             defaultMuscle={currentExercise.muscles[0]?.name}
           />

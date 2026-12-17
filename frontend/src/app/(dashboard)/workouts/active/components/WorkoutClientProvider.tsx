@@ -283,6 +283,8 @@ export default function WorkoutClientProvider({
       <RestTimeTracker />
 
       <div
+        aria-hidden={!canComplete}
+        inert={!canComplete}
         className={`fixed left-0 w-full px-4 transition-all duration-300 ${canComplete ? "bottom-32 opacity-100" : "-bottom-full opacity-0"}`}
       >
         <Button
@@ -290,7 +292,7 @@ export default function WorkoutClientProvider({
           disabled={isSubmitting}
           className="w-full shadow-2xl"
         >
-          Complete Workout
+          Finish workout
         </Button>
       </div>
     </div>

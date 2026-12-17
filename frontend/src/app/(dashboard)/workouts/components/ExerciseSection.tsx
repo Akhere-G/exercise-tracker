@@ -101,13 +101,13 @@ export default function ExerciseSection({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => setReplaceOpen(true)}>
-              Replace Exercise
+              Replace exercise
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onClick={() => onRemoveExercise(exercise.id)}
             >
-              Remove Exercise
+              Remove exercise
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -216,7 +216,7 @@ export default function ExerciseSection({
             className="text-xs gap-1"
             onClick={() => onAddSet(exercise.id)}
           >
-            <Plus size={14} /> Add Set
+            <Plus size={14} /> Add set
           </Button>
           {sets.length > 1 && (
             <Button
@@ -243,7 +243,7 @@ export default function ExerciseSection({
         }}
         addedExercises={addedExercises}
         selectMany={false}
-        title="Replace Exercise"
+        title="Replace exercise"
         submitBtnText="Replace"
         defaultMuscle={exercise.muscles[0]?.name ?? ""}
       />

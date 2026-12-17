@@ -36,15 +36,31 @@ export default function RestTimeTracker() {
         {currentTime / restTime}%
       </progress>
       <div className="flex gap-4 items-center justify-between p-2 bg-secondary ">
-        <p className="text-lg flex-1 text-center   ">
+        <p
+          role="timer"
+          aria-label="Rest time remaining"
+          className="flex-1 text-center text-2xl font-semibold tabular-nums"
+        >
           {mins}:{secs}
         </p>
-        <Button onClick={() => setTime(currentTime - 15)}>- 15</Button>
-        <Button onClick={() => (isRunning ? pause() : play())}>
+        <Button variant="outline" onClick={() => setTime(currentTime - 15)}>
+          - 15
+        </Button>
+        <Button
+          variant="outline"
+          aria-label={isRunning ? "Pause rest timer" : "Start rest timer"}
+          onClick={() => (isRunning ? pause() : play())}
+        >
           <Icon />
         </Button>
-        <Button onClick={() => setTime(currentTime + 15)}>+ 15</Button>
-        <Button onClick={() => start()}>
+        <Button variant="outline" onClick={() => setTime(currentTime + 15)}>
+          + 15
+        </Button>
+        <Button
+          variant="outline"
+          aria-label="Restart rest timer"
+          onClick={() => start()}
+        >
           <RefreshCcw />
         </Button>
       </div>

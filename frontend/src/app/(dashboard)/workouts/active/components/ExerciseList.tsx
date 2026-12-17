@@ -155,7 +155,7 @@ export default function ExerciseList() {
               className={`h-12 ${noExercises ? "" : "w-17"}`}
               onClick={() => setIsOpen(true)}
             >
-              {noExercises && "Add Exercise"}
+              {noExercises && "Add exercise"}
 
               <Plus />
             </Button>

@@ -279,7 +279,7 @@ export default function WorkoutForm({
             variant="secondary"
             onClick={() => setIsExerciseModalOpen(true)}
           >
-            Add Exercise
+            Add exercise
           </Button>
 
           <Button type="submit" disabled={formState.isSubmitting}>

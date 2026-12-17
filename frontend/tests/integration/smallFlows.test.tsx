@@ -49,7 +49,7 @@ describe("starting an empty workout", () => {
   it("goes straight to a fresh workout when none is in progress", async () => {
     const { user } = renderWithProviders(<StartEmptyWorkoutButton />);
     await user.click(
-      screen.getByRole("button", { name: "Start Empty Workout" }),
+      screen.getByRole("button", { name: "Start quick workout" }),
     );
     expect(router.push).toHaveBeenCalledWith("/workouts/active");
   });
@@ -63,7 +63,7 @@ describe("starting an empty workout", () => {
     const { user } = renderWithProviders(<StartEmptyWorkoutButton />);
 
     await user.click(
-      screen.getByRole("button", { name: "Start Empty Workout" }),
+      screen.getByRole("button", { name: "Start quick workout" }),
     );
     const dialog = await screen.findByRole("dialog", {
       name: "You have a workout in progress",
@@ -108,7 +108,7 @@ describe("workout in progress card", () => {
 
     await user.click(
       await screen.findByRole("button", {
-        name: "Resume workout: Standalone workout",
+        name: "Resume workout: Quick workout",
       }),
     );
     expect(router.push).toHaveBeenCalledWith("/workouts/active");
