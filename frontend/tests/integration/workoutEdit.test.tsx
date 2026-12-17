@@ -68,7 +68,7 @@ describe("editing a logged workout", () => {
     expect(weight).toHaveValue(220.5);
     await user.clear(weight);
     await user.type(weight, "225{Enter}");
-    await user.click(within(bench).getByRole("button", { name: "Add Set" }));
+    await user.click(within(bench).getByRole("button", { name: "Add set" }));
     await user.clear(screen.getByLabelText("Duration (minutes)"));
     await user.type(screen.getByLabelText("Duration (minutes)"), "50");
 
@@ -107,7 +107,7 @@ describe("editing a logged workout", () => {
 
     await user.click(screen.getByRole("button", { name: "Plank options" }));
     await user.click(
-      await screen.findByRole("menuitem", { name: "Remove Exercise" }),
+      await screen.findByRole("menuitem", { name: "Remove exercise" }),
     );
     expect(
       screen.queryByRole("group", { name: "Plank" }),
@@ -124,11 +124,11 @@ describe("editing a logged workout", () => {
       await screen.findByRole("button", { name: "Bench Press options" }),
     );
     await user.click(
-      await screen.findByRole("menuitem", { name: "Remove Exercise" }),
+      await screen.findByRole("menuitem", { name: "Remove exercise" }),
     );
     await user.click(screen.getByRole("button", { name: "Plank options" }));
     await user.click(
-      await screen.findByRole("menuitem", { name: "Remove Exercise" }),
+      await screen.findByRole("menuitem", { name: "Remove exercise" }),
     );
 
     await user.click(screen.getByRole("button", { name: "Save" }));

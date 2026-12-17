@@ -18,7 +18,7 @@ test("editing a logged workout updates its stored sets", async ({
   const weight = section.getByRole("spinbutton", { name: "Set 2 weight" });
   await weight.fill("70");
   await weight.press("Enter");
-  await section.getByRole("button", { name: "Add Set" }).click();
+  await section.getByRole("button", { name: "Add set" }).click();
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/workouts/summary/${workout.id}$`));

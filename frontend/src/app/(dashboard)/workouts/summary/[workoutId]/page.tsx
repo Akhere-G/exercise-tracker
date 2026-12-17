@@ -1,7 +1,5 @@
 import { getWorkout, getWorkoutStats } from "@/src/features/workout/queries";
-import {
-  formatWeight,
-} from "@/src/lib/units";
+import { formatWeight } from "@/src/lib/units";
 import { getWeightUnit } from "@/src/features/profile/queries";
 import RepeatWorkoutButton from "@/src/features/workout/components/RepeatWorkoutButton";
 import ShareWorkoutButton from "@/src/features/share/components/ShareWorkoutButton";
@@ -14,13 +12,17 @@ import {
   getTotalVolume,
   mapToTargetMuscle,
 } from "@/src/features/workout/utils";
-import { Flame, Pencil, Timer, Weight } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { ExtendedBodyPart, Slug } from "react-muscle-highlighter";
 import BodyChart from "./components/BodyChart";
 import { Exercise } from "@/src/features/workout/store";
 import ConffettiEffect from "./components/ConffettiEffect";
 import WorkoutDeleteModal from "./components/WorkoutDeleteModal";
-import ExerciseStat from "../../../components/ExerciseStat";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
+import PageHeader from "@/src/components/PageHeader";
+import StatGrid from "@/src/components/StatGrid";
+import { getRoutineById } from "@/src/features/routines/queries";
 import ExerciseCard from "../../../components/ExerciseCard";
 import { WeightText } from "@/src/features/profile/components/Weight";
 import Link from "next/link";
@@ -41,16 +43,43 @@ export default async function WorkoutSummary({
   const { first } = await searchParams;
 
   const response = await getWorkout(Number(workoutId));
-  const achievementsPromise = getUserAchievementsForWorkout(Number(workoutId));
-  const workout = response.success ? response.data : null;
+  if (!response.success) {
+    return (
+      <div className="flex justify-center w-full">
+        <div className="page">
+          {response.status === 404 ? (
+            <EmptyState
+              title="Workout not found"
+              description="It may have been deleted."
+              action={
+                <Button asChild>
+                  <Link href="/workouts">Back to history</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <ErrorState title="Could not load this workout" />
+          )}
+        </div>
+      </div>
+    );
+  }
+  const workout = response.data;
+  const achievementsPromise = getUserAchievementsForWorkout(workout.id);
+  const routineResponse = workout.routineId
+    ? await getRoutineById(workout.routineId)
+    : null;
+  const routineName = routineResponse?.success
+    ? routineResponse.data.name
+    : null;
 
   const muscles: Record<string, number> = {};
   const exercises: Record<number, Exercise> = {};
 
-  const statsResponse = await getWorkoutStats(workout?.routineId);
+  const statsResponse = await getWorkoutStats(workout.routineId);
   const stats = statsResponse.success ? statsResponse.data : null;
 
-  workout?.sets.forEach((s) => {
+  workout.sets.forEach((s) => {
     s.exercise.muscles.forEach((m) => {
       const contribution = m.contributionType === "primary" ? 5 : 3;
       const name = mapToTargetMuscle(m.name);
@@ -77,70 +106,70 @@ export default async function WorkoutSummary({
   const weightUnit = await getWeightUnit();
 
   const shareData: WorkoutShareData = {
-    date: workout ? new Date(workout.completedAt).toDateString() : "",
-    duration: getTime(workout?.duration ?? 0),
+    date: new Date(workout.completedAt).toDateString(),
+    duration: getTime(workout.duration ?? 0),
     volume: formatWeight(getTotalVolume(exercisesList), weightUnit),
-    sets: workout?.sets.length ?? 0,
+    sets: workout.sets.length,
     topLifts: exercisesList.slice(0, 5).flatMap((exercise) => {
       const working = exercise.sets.filter((s) => s.setType !== "warmup");
       const best = [...(working.length ? working : exercise.sets)].sort(
-        (a, b) => (b.weight ?? 0) - (a.weight ?? 0) || (b.reps ?? 0) - (a.reps ?? 0),
+        (a, b) =>
+          (b.weight ?? 0) - (a.weight ?? 0) || (b.reps ?? 0) - (a.reps ?? 0),
       )[0];
       return best
-        ? [{ name: exercise.name, best: getSetVolume(exercise, best, weightUnit) }]
+        ? [
+            {
+              name: exercise.name,
+              best: getSetVolume(exercise, best, weightUnit),
+            },
+          ]
         : [];
     }),
   };
 
-  const completedDate = workout
-    ? new Date(workout.completedAt).toDateString()
-    : "";
+  const completedDate = new Date(workout.completedAt).toDateString();
   return (
     <div className="flex justify-center w-full">
       <div className="page">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl">
-            {first ? "Workout Complete" : completedDate}
-          </h2>
-          {workout && (
-            <div className="flex gap-2">
+        <PageHeader
+          title={first ? "Workout complete" : completedDate}
+          actions={
+            <div className="flex flex-wrap gap-2">
               <ShareWorkoutButton data={shareData} />
-              <RepeatWorkoutButton workout={workout} />
+              <RepeatWorkoutButton
+                workout={workout}
+                routineName={routineName}
+              />
               {!first && (
                 <>
-                  <Link href={`/workouts/edit/${workoutId}`}>
-                    <Button variant="outline" size="sm" className="gap-2">
+                  <Button variant="outline" size="sm" className="gap-2" asChild>
+                    <Link href={`/workouts/edit/${workoutId}`}>
                       <Pencil size={14} />
                       Edit
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                   <WorkoutDeleteModal workoutId={Number(workoutId)} />
                 </>
               )}
             </div>
-          )}
-        </div>
+          }
+        />
         {first && (
           <span className="text-center block w-full text-2xl p-12 pt-8">
             {stats?.workoutCount}
             {getOrdinalSuffix(stats?.workoutCount ?? -1)} workout
           </span>
         )}
-        <div className="flex gap-4 flex-wrap">
-          <ExerciseStat
-            Icon={Weight}
-            title={<WeightText kg={getTotalVolume(exercisesList)} />}
-            subtitle="Volume"
-          />
-          <ExerciseStat
-            Icon={Timer}
-            title={getTime(workout?.duration ?? 0)}
-            subtitle="Minutes"
-          />
-          <ExerciseStat
-            Icon={Flame}
-            title={stats?.weeklyStreak ?? "0"}
-            subtitle="Streak"
+        <div className="mt-4">
+          <StatGrid
+            items={[
+              {
+                label: "Volume",
+                value: <WeightText kg={getTotalVolume(exercisesList)} />,
+              },
+              { label: "Minutes", value: getTime(workout.duration ?? 0) },
+              { label: "Week streak", value: stats?.weeklyStreak ?? 0 },
+            ]}
           />
         </div>
         <div className="flex justify-center ">
@@ -161,10 +190,18 @@ export default async function WorkoutSummary({
             <AchievementList
               achievementsPromise={achievementsPromise}
               trackUnlocks={Boolean(first)}
+              emptyTitle="No new achievements this time"
             />
           </Suspense>
         </div>
-        {first && <ConffettiEffect />}
+        {first && (
+          <>
+            <Button size="lg" className="mt-8 w-full" asChild>
+              <Link href="/routines">Done</Link>
+            </Button>
+            <ConffettiEffect />
+          </>
+        )}
       </div>
     </div>
   );
