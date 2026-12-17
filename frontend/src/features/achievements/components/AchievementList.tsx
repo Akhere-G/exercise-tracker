@@ -3,6 +3,7 @@ import { ActionResponse } from "@/src/lib/apiTypes";
 import React, { use, useEffect, useRef, useState } from "react";
 import { track } from "@/src/features/analytics/utils";
 import {
+  ACCENTS,
   AchievementFreqTypes,
   achievementFreqTypes,
   achievementTypes,
@@ -16,6 +17,8 @@ import { PR_TYPES } from "../../exercises/types";
 interface AchievementListProps {
   achievementsPromise: Promise<ActionResponse<UserAchievement[]>>;
   trackUnlocks?: boolean;
+  /** Heading for an empty list, where "none yet" would be the wrong thing to say. */
+  emptyTitle?: string;
 }
 const filterTypes: { text: string; type: string }[] = [
   { text: "Weight", type: achievementTypes.pr_weight },
@@ -28,6 +31,7 @@ const filterTypes: { text: string; type: string }[] = [
 export default function AchievementList({
   achievementsPromise,
   trackUnlocks = false,
+  emptyTitle,
 }: AchievementListProps) {
   const [selectedFilters, setSelectedFilters] = useState<
     Record<string, boolean>
@@ -91,10 +95,12 @@ export default function AchievementList({
   if (response.data.length === 0) {
     return (
       <div className="mt-8 text-center">
-        <p className="font-medium">No achievements yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Finish a workout to set your first personal record.
-        </p>
+        <p className="font-medium">{emptyTitle ?? "No achievements yet"}</p>
+        {!emptyTitle && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Finish a workout to set your first personal record.
+          </p>
+        )}
       </div>
     );
   }
@@ -123,7 +129,7 @@ export default function AchievementList({
 
   const chipClass = (selected: boolean) =>
     cn(
-      "min-h-10 rounded-lg px-3 text-sm font-medium transition-colors",
+      "min-h-10 rounded-lg border-l-4 px-3 text-sm font-medium transition-colors",
       selected
         ? "bg-secondary text-foreground"
         : "text-muted-foreground hover:text-foreground",
@@ -139,7 +145,7 @@ export default function AchievementList({
         <button
           type="button"
           aria-pressed={allFiltersSelected}
-          className={chipClass(allFiltersSelected)}
+          className={cn(chipClass(allFiltersSelected), "border-l-foreground")}
           onClick={() =>
             setSelectedFilters((prev) =>
               Object.fromEntries(Object.entries(prev).map(([k]) => [k, true])),
@@ -159,7 +165,10 @@ export default function AchievementList({
               <button
                 type="button"
                 aria-pressed={isSelected}
-                className={chipClass(isSelected)}
+                className={cn(
+                  chipClass(isSelected),
+                  ACCENTS[type as keyof typeof ACCENTS].border,
+                )}
                 key={type}
                 onClick={() => toggleFilter(type)}
               >
@@ -172,9 +181,11 @@ export default function AchievementList({
       {groups.map((group) => (
         <section key={group.title} className="mt-6">
           <h2 className="text-base">{group.title}</h2>
-          <ul className="mt-1 divide-y divide-border border-y border-border">
+          <ul className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
             {group.items.map((achievement) => (
-              <AchievementCard key={achievement.id} achievement={achievement} />
+              <li key={achievement.id}>
+                <AchievementCard achievement={achievement} />
+              </li>
             ))}
           </ul>
         </section>
