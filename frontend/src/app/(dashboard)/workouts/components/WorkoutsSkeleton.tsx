@@ -1,42 +1,66 @@
+import { LoadingRegion, Skeleton } from "@/src/components/ui/skeleton";
+
+const WEEKDAY_COUNT = 7;
+const CELL_COUNT = 35;
+const LIST_ROWS = 3;
+
+/** The History page: month header, the calendar grid, then the month's list. */
 export default function WorkoutsSkeleton() {
   return (
-    <div className="">
-      <div className="flex items-center justify-between mb-6">
-        <div className="page flex items-center gap-2">
-          <div className="h-5 w-5 bg-muted animate-pulse rounded" />
-          <div className="h-8 w-40 bg-muted animate-pulse rounded" />
+    <LoadingRegion label="Loading history">
+      <div className="page flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-5" />
+          <Skeleton className="h-8 w-44" />
         </div>
-        <div className="flex items-center gap-2 border border-border rounded-xl p-1 bg-card">
-          <div className="h-8 w-8 bg-muted animate-pulse rounded" />
-          <div className="h-8 w-8 bg-muted animate-pulse rounded" />
-        </div>
+        <Skeleton className="h-12 w-24 rounded-xl" />
       </div>
 
-      <div className="mx-1 mb-4 border border-border bg-card rounded-2xl overflow-hidden shadow-sm">
-        <div className="grid grid-cols-7 border-b border-border bg-muted/30 text-center py-3">
-          {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <div
-              key={i}
-              className="h-4 w-8 bg-muted animate-pulse rounded mx-auto"
-            />
+      <div className="mx-4 mb-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="grid grid-cols-7 border-b border-border bg-muted/30 py-3">
+          {Array.from({ length: WEEKDAY_COUNT }, (_, i) => (
+            <Skeleton key={i} className="mx-auto h-3 w-8" />
           ))}
         </div>
-
         <div className="grid grid-cols-7 auto-rows-[100px] md:auto-rows-[120px]">
-          {[...Array(35)].map((_, i) => (
+          {Array.from({ length: CELL_COUNT }, (_, i) => (
             <div
               key={i}
-              className="border-b border-r border-border/60 p-2 flex flex-col justify-between overflow-hidden relative group last:border-r-0"
+              className="border-b border-r border-border/60 p-2 last:border-r-0"
             >
-              <div className="h-6 w-6 bg-muted animate-pulse rounded-full self-start" />
-              <div className="w-full flex flex-col gap-1">
-                <div className="h-2 w-full bg-muted animate-pulse rounded-full" />
-                <div className="h-2 w-3/4 bg-muted animate-pulse rounded-full" />
-              </div>
+              <Skeleton className="size-6 rounded-full" />
             </div>
           ))}
         </div>
       </div>
+
+      <section className="page pb-4">
+        <Skeleton className="mb-2 h-5 w-40" />
+        <MonthListSkeleton rows={LIST_ROWS} />
+      </section>
+    </LoadingRegion>
+  );
+}
+
+/** Rows shaped like the month's workout list. */
+export function MonthListSkeleton({ rows }: { rows: number }) {
+  return (
+    <div className="divide-y divide-border border-y border-border">
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          className="flex min-h-14 items-center justify-between gap-4 py-2"
+        >
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-48 max-w-full" />
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <Skeleton className="h-3 w-12" />
+            <Skeleton className="h-3 w-10" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

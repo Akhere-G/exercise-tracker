@@ -10,14 +10,14 @@ export default function page() {
 
   return (
     <div className="flex justify-center w-full">
-      <Suspense fallback={<AchievementSkeleton />}>
-        <div className="page">
-          <PageHeader title="Progress" />
-          <ProgressNav />
-          <div className="mt-4" />
+      <div className="page">
+        <PageHeader title="Progress" />
+        <ProgressNav />
+        <div className="mt-4" />
+        <Suspense fallback={<AchievementSkeleton />}>
           <AchievementList achievementsPromise={achievementsPromise} />
-        </div>
-      </Suspense>
+        </Suspense>
+      </div>
     </div>
   );
 }
