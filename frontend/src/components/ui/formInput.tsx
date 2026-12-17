@@ -8,12 +8,21 @@ interface FormInputProps extends React.ComponentProps<"input"> {
 }
 
 function FormInput({ id, error, label, ...props }: FormInputProps) {
+  const errorId = `${id}-error`;
+
   return (
     <Field>
       {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
-      <Input id={id} {...props} />
+      <Input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        {...props}
+      />
       {error && (
-        <FieldDescription className="text-error">{error}</FieldDescription>
+        <FieldDescription id={errorId} className="text-error">
+          {error}
+        </FieldDescription>
       )}
     </Field>
   );

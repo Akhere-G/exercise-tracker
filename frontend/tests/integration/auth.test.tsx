@@ -23,7 +23,7 @@ describe("login page", () => {
 
     await user.type(screen.getByLabelText("Email"), "not-an-email");
     await user.type(screen.getByLabelText("Password"), "short");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(
       await screen.findByText("email must be a valid email"),
@@ -40,7 +40,7 @@ describe("login page", () => {
 
     await user.type(screen.getByLabelText("Email"), "Sam@Example.COM");
     await user.type(screen.getByLabelText("Password"), "Password1");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.click(screen.getByRole("button", { name: "Log in" }));
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/routines"));
     expect(loginAction).toHaveBeenCalledWith({
@@ -58,12 +58,12 @@ describe("login page", () => {
 
     await user.type(screen.getByLabelText("Email"), "sam@example.com");
     await user.type(screen.getByLabelText("Password"), "Password9");
-    await user.click(screen.getByRole("button", { name: "Login" }));
+    await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Incorrect email or password",
     );
-    expect(screen.getByRole("button", { name: "Login" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -94,7 +94,7 @@ describe("register page", () => {
       screen.getByLabelText("Password", { exact: true }),
       "Password1",
     );
-    await user.type(screen.getByLabelText("Repeat Password"), repeat);
+    await user.type(screen.getByLabelText("Repeat password"), repeat);
   };
 
   it("requires the passwords to match", async () => {

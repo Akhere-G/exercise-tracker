@@ -20,7 +20,7 @@ test.describe("accounts", () => {
     await page
       .getByLabel("Password", { exact: true })
       .fill(credentials.password);
-    await page.getByLabel("Repeat Password").fill(credentials.password);
+    await page.getByLabel("Repeat password").fill(credentials.password);
     await page.getByLabel(/I agree to the/).check();
     await page.getByRole("button", { name: "Create account" }).click();
 
@@ -74,7 +74,7 @@ test.describe("accounts", () => {
 
     await page.getByLabel("Email").fill(account.email);
     await page.getByLabel("Password").fill("WrongPassword1");
-    await page.getByRole("button", { name: "Login" }).click();
+    await page.getByRole("button", { name: "Log in" }).click();
     await expect(
       page
         .getByRole("alert")
@@ -84,7 +84,7 @@ test.describe("accounts", () => {
     // Emails are matched case-insensitively.
     await page.getByLabel("Email").fill(account.email.toUpperCase());
     await page.getByLabel("Password").fill(account.password);
-    await page.getByRole("button", { name: "Login" }).click();
+    await page.getByRole("button", { name: "Log in" }).click();
     await expect(
       page.getByRole("heading", { name: "Routines", exact: true }),
     ).toBeVisible();

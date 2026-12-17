@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-6 px-4 text-center">
       <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-        <Image src="./favicon.svg" alt="app logo" width={40} height={40} />
+        <Image src="/favicon.svg" alt="" width={40} height={40} />
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-primary">404</p>
@@ -22,7 +22,7 @@ export default function NotFound() {
           href="/routines"
           className="bg-primary text-primary-foreground font-semibold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors"
         >
-          Go to Dashboard
+          Go to routines
         </Link>
         <Link
           href="/"
