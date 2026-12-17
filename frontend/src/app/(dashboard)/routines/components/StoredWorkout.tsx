@@ -1,12 +1,6 @@
 "use client";
 
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/card";
-import {
   useWorkout,
   WorkoutState,
   workoutStorageKey,
@@ -33,7 +27,7 @@ export default function StoredWorkout() {
         if (workoutData.state.routineName) {
           setRoutineName(workoutData.state.routineName);
         } else {
-          setRoutineName("Standalone workout");
+          setRoutineName("Quick workout");
         }
 
         if (workoutData.state.startedAt) {
@@ -64,31 +58,35 @@ export default function StoredWorkout() {
     };
   }, []);
 
+  if (!routineName) return null;
+
   return (
-    routineName && (
-      <div className="sticky bottom-12">
-        <button
-          type="button"
-          aria-label={`Resume workout: ${routineName}`}
-          className="block w-full text-left"
-          onClick={() =>
-            router.push(
-              routineId
-                ? `/workouts/active?routineId=${routineId}`
-                : "/workouts/active",
-            )
-          }
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle>{routineName}</CardTitle>
-              {duration !== null && (
-                <CardDescription>{getTime(duration)}</CardDescription>
-              )}
-            </CardHeader>
-          </Card>
-        </button>
-      </div>
-    )
+    <button
+      type="button"
+      aria-label={`Resume workout: ${routineName}`}
+      className="flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border border-primary/50 bg-primary/10 px-4 py-2 text-left"
+      onClick={() =>
+        router.push(
+          routineId
+            ? `/workouts/active?routineId=${routineId}`
+            : "/workouts/active",
+        )
+      }
+    >
+      <span className="min-w-0">
+        <span className="block text-xs text-muted-foreground">
+          Workout in progress
+        </span>
+        <span className="block truncate font-medium">{routineName}</span>
+      </span>
+      <span className="flex items-center gap-2 text-primary">
+        {duration !== null && (
+          <span className="text-lg font-semibold tabular-nums">
+            {getTime(duration)}
+          </span>
+        )}
+        <span className="text-sm font-medium">Resume</span>
+      </span>
+    </button>
   );
 }

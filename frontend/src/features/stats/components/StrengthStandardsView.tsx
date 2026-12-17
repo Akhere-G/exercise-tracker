@@ -13,7 +13,7 @@ export default function StrengthStandardsView({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h3 className="text-xl">Strength levels</h3>
+        <h2 className="text-base">Strength levels</h2>
         <p className="text-sm text-muted-foreground">
           Your best estimated one-rep max from the last 180 days, compared with
           your body weight. These are rough guidelines.
@@ -30,11 +30,11 @@ export default function StrengthStandardsView({
         </p>
       )}
 
-      <ul className="flex flex-col gap-4">
+      <ul className="divide-y divide-border border-y border-border">
         {standards.lifts.map((lift) => {
           const reached = lift.level ? LEVELS.indexOf(lift.level) : -1;
           return (
-            <li key={lift.key} className="rounded-xl border border-border p-4">
+            <li key={lift.key} className="py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium">{lift.name}</span>
                 <span className="text-sm text-muted-foreground">
@@ -71,11 +71,13 @@ export default function StrengthStandardsView({
                   </p>
                 </>
               )}
-              {!lift.level && lift.estimatedOneRepMax !== null && standards.bodyWeightKg !== null && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Not yet at beginner level.
-                </p>
-              )}
+              {!lift.level &&
+                lift.estimatedOneRepMax !== null &&
+                standards.bodyWeightKg !== null && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Not yet at beginner level.
+                  </p>
+                )}
             </li>
           );
         })}

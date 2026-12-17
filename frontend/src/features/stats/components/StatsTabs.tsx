@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Button } from "@/src/components/ui/button";
+import SegmentedNav from "@/src/components/SegmentedNav";
 import { STATS_TABS, StatsRange, StatsTab } from "../types";
 
 export default function StatsTabs({
@@ -10,22 +9,14 @@ export default function StatsTabs({
   range: StatsRange;
 }) {
   return (
-    <nav className="mt-4 flex gap-2 overflow-x-auto" aria-label="Stats sections">
-      {STATS_TABS.map(({ value, label }) => (
-        <Button
-          key={value}
-          asChild
-          variant={value === active ? "default" : "secondary"}
-        >
-          <Link
-            href={`/stats?tab=${value}&range=${range}`}
-            aria-current={value === active ? "page" : undefined}
-            className={value === active ? "text-primary-foreground" : ""}
-          >
-            {label}
-          </Link>
-        </Button>
-      ))}
-    </nav>
+    <SegmentedNav
+      className="mt-4"
+      label="Stats sections"
+      items={STATS_TABS.map(({ value, label }) => ({
+        href: `/stats?tab=${value}&range=${range}`,
+        label,
+        active: value === active,
+      }))}
+    />
   );
 }

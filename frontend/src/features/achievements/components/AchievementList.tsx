@@ -11,11 +11,18 @@ import {
   UserAchievement,
 } from "../types";
 import AchievementCard from "./AchievementCard";
+import { cn } from "@/src/lib/componentUtils";
+import { PR_TYPES } from "../../exercises/types";
+import Link from "next/link";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
 import { Button } from "@/src/components/ui/button";
 
 interface AchievementListProps {
   achievementsPromise: Promise<ActionResponse<UserAchievement[]>>;
   trackUnlocks?: boolean;
+  /** Heading for an empty list, where "none yet" would be the wrong thing to say. */
+  emptyTitle?: string;
 }
 const filterTypes: { text: string; type: string }[] = [
   { text: "Weight", type: achievementTypes.pr_weight },
@@ -28,6 +35,7 @@ const filterTypes: { text: string; type: string }[] = [
 export default function AchievementList({
   achievementsPromise,
   trackUnlocks = false,
+  emptyTitle,
 }: AchievementListProps) {
   const [selectedFilters, setSelectedFilters] = useState<
     Record<string, boolean>
@@ -51,17 +59,28 @@ export default function AchievementList({
   }, [trackUnlocks, response]);
 
   if (!response.success) {
-    return (
-      <div className="w-full bg-destructive/10 text-destructive border-dashed border-2 border-destructive p-4 mt-4 rounded text-center">
-        <p>Sorry could not load achievements</p>
-      </div>
-    );
+    return <ErrorState title="Could not load achievements" />;
   }
+  // From "All", a type narrows the list to that type; further types add to it,
+  // and removing the last one goes back to "All".
+  const toggleFilter = (type: string) =>
+    setSelectedFilters((prev) => {
+      const everythingShown = Object.values(prev).every(Boolean);
+      const next = Object.fromEntries(
+        Object.keys(prev).map((key) => [
+          key,
+          everythingShown
+            ? key === type
+            : key === type
+              ? !prev[key]
+              : prev[key],
+        ]),
+      );
+      return Object.values(next).some(Boolean)
+        ? next
+        : Object.fromEntries(Object.keys(prev).map((key) => [key, true]));
+    });
   const allFiltersSelected = Object.values(selectedFilters).every(Boolean);
-  const oneFilterSelected =
-    Object.values(selectedFilters)
-      .map(Number)
-      .reduce((a, b) => a + b) === 1;
 
   const filteredAchievements = response.data.filter(
     (a) =>
@@ -75,67 +94,115 @@ export default function AchievementList({
 
   if (response.data.length === 0) {
     return (
-      <div className=" mt-4">
-        {response.data.length === 0 && (
-          <div className="px-4 py-14 w-full text-center border-2 border-muted rounded-md text-secondary-foreground text-2xl">
-            <p>None</p>
-          </div>
-        )}
-      </div>
+      <EmptyState
+        title={emptyTitle ?? "No achievements yet"}
+        description={
+          emptyTitle
+            ? undefined
+            : "Finish a workout to set your first personal record."
+        }
+        action={
+          emptyTitle ? undefined : (
+            <Button asChild variant="outline">
+              <Link href="/routines">Go to routines</Link>
+            </Button>
+          )
+        }
+      />
     );
   }
 
+  const groupOf = (a: UserAchievement) =>
+    PR_TYPES.includes(a.achievement.type)
+      ? "Personal records"
+      : isMilestone(a.achievement.type)
+        ? "Milestones"
+        : "Streaks";
+  const groups = ["Personal records", "Streaks", "Milestones"]
+    .map((title) => ({
+      title,
+      items: filteredAchievements.filter((a) => groupOf(a) === title),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const countOf = (type: string) =>
+    response.data.filter((a) =>
+      type === "milestone"
+        ? isMilestone(a.achievement.type)
+        : type === "streak"
+          ? a.achievement.type in achievementFreqTypes
+          : a.achievement.type === type,
+    ).length;
+
+  // Same segmented look as the other toggles, with a faint tint per type.
+  const chipClass = (selected: boolean, tint: string, tintOn: string) =>
+    cn(
+      "min-h-9 rounded-md px-3 text-sm transition-colors",
+      selected
+        ? cn(tintOn, "font-medium text-foreground")
+        : cn(tint, "text-muted-foreground hover:text-foreground"),
+    );
+
   return (
-    <div className=" mt-4">
-      <div>
-        <div className="flex gap-2 mb-2 flex-wrap">
-          <Button
-            variant="secondary"
-            className={`border-l-white ${allFiltersSelected ? "" : "opacity-50"}`}
-            onClick={() =>
-              setSelectedFilters((prev) =>
-                Object.fromEntries(
-                  Object.entries(prev).map(([k]) => [k, true]),
-                ),
-              )
-            }
-          >
-            All
-          </Button>
-          {filterTypes.map(({ text, type }) => {
-            const { border } = ACCENTS[type as keyof typeof ACCENTS];
+    <div className="mt-4">
+      <div
+        role="group"
+        aria-label="Filter achievements"
+        className="flex flex-wrap gap-1 rounded-lg bg-card p-1"
+      >
+        <button
+          type="button"
+          aria-pressed={allFiltersSelected}
+          className={chipClass(
+            allFiltersSelected,
+            "bg-secondary/40",
+            "bg-secondary",
+          )}
+          onClick={() =>
+            setSelectedFilters((prev) =>
+              Object.fromEntries(Object.entries(prev).map(([k]) => [k, true])),
+            )
+          }
+        >
+          All {response.data.length}
+        </button>
+        {filterTypes
+          .filter(({ type }) => countOf(type) > 0)
+          .map(({ text, type }) => {
             const isSelected =
+              !allFiltersSelected &&
               selectedFilters[type as keyof typeof selectedFilters];
 
             return (
-              <Button
-                variant="secondary"
-                className={`${border} ${isSelected ? "" : "opacity-50"}`}
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                className={chipClass(
+                  isSelected,
+                  ACCENTS[type as keyof typeof ACCENTS].chip,
+                  ACCENTS[type as keyof typeof ACCENTS].chipOn,
+                )}
                 key={type}
-                onClick={() =>
-                  setSelectedFilters((prev) => {
-                    return Object.fromEntries(
-                      Object.entries(prev).map(([k, v]) =>
-                        k === type ? [k, !v || oneFilterSelected] : [k, v],
-                      ),
-                    );
-                  })
-                }
+                onClick={() => toggleFilter(type)}
               >
-                {text}
-              </Button>
+                {text} {countOf(type)}
+              </button>
             );
           })}
-        </div>
-
-        <div className="grid gap-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {filteredAchievements.map((achievement) => (
-            <div key={achievement.id} className="">
-              <AchievementCard achievement={achievement} />
-            </div>
-          ))}
-        </div>
       </div>
+
+      {groups.map((group) => (
+        <section key={group.title} className="mt-6">
+          <h2 className="text-base">{group.title}</h2>
+          <ul className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((achievement) => (
+              <li key={achievement.id}>
+                <AchievementCard achievement={achievement} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

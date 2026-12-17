@@ -67,10 +67,12 @@ export default function Register() {
     }
   };
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
-          <CardTitle className="title mb-2">Register</CardTitle>
+          <CardTitle className="mb-2">
+            <h1 className="text-2xl">Create account</h1>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <form className="form" onSubmit={handleSubmit(onSubmit)}>
@@ -105,7 +107,7 @@ export default function Register() {
             <FormInput
               id="checkPassword"
               type="password"
-              label="Repeat Password"
+              label="Repeat password"
               {...register("repeatPassword")}
               error={formState.errors.repeatPassword?.message}
             />
@@ -131,7 +133,7 @@ export default function Register() {
               {isSubmitting ? "Creating account..." : "Create account"}
             </Button>
             <DemoLoginButton variant="secondary" />
-            <Link href="/login">Have an account already?</Link>
+            <Link href="/login">Log in instead</Link>
           </form>
         </CardContent>
       </Card>

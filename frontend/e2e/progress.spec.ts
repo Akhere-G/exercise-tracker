@@ -48,12 +48,12 @@ test("a new user sees empty states rather than errors", async ({
 }) => {
   expect(account.email).toContain("@");
   await page.goto("/stats");
-  await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
   await expect(page.getByText("No workouts in this period")).toBeVisible();
 
   await page.goto("/workouts");
   await expect(page.getByRole("link", { name: /^Workout on/ })).toHaveCount(0);
 
   await page.goto("/body");
-  await expect(page.getByText("No weigh-ins yet.")).toBeVisible();
+  await expect(page.getByText("No weigh-ins yet")).toBeVisible();
 });

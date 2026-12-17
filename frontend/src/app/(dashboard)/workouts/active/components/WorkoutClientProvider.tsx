@@ -268,7 +268,7 @@ export default function WorkoutClientProvider({
   const canComplete = isWorkoutCompleted(exercises) && exercises.length > 0;
   return (
     <WorkoutContextProvider value={contextValue}>
-    <div className="relative  h-[90vh] flex flex-1 flex-col justify-between">
+    <div className="relative  h-full min-h-0 flex flex-1 flex-col justify-between">
       <div>
         <ExerciseList />
         <ExerciseDetails
@@ -283,6 +283,8 @@ export default function WorkoutClientProvider({
       <RestTimeTracker />
 
       <div
+        aria-hidden={!canComplete}
+        inert={!canComplete}
         className={`fixed left-0 w-full px-4 transition-all duration-300 ${canComplete ? "bottom-32 opacity-100" : "-bottom-full opacity-0"}`}
       >
         <Button
@@ -290,7 +292,7 @@ export default function WorkoutClientProvider({
           disabled={isSubmitting}
           className="w-full shadow-2xl"
         >
-          Complete Workout
+          Finish workout
         </Button>
       </div>
     </div>

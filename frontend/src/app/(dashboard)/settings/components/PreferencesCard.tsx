@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Scale } from "lucide-react";
 import { toast } from "sonner";
 import { updateProfile } from "@/src/features/profile/actions";
 import { useProfile } from "@/src/features/profile/components/ProfileProvider";
@@ -11,6 +10,8 @@ import {
   ProfileUpdate,
 } from "@/src/features/profile/types";
 import { WeightUnit } from "@/src/lib/units";
+import { SavedNotice, SettingsRow, SettingsSection } from "./SettingsSection";
+import { useSavedNotice } from "./useSavedNotice";
 
 const UNITS: { value: WeightUnit; label: string }[] = [
   { value: "kg", label: "Kilograms (kg)" },
@@ -30,33 +31,25 @@ export default function PreferencesCard({
 }) {
   const profile = useProfile();
   const [isSaving, setIsSaving] = useState(false);
+  const [saved, flashSaved] = useSavedNotice();
 
   async function save(update: ProfileUpdate) {
     setIsSaving(true);
     const response = await updateProfile(update);
     setIsSaving(false);
 
-    if (!response.success) {
+    if (response.success) {
+      flashSaved();
+    } else {
       toast.error(response.error ?? "Could not save your preferences.");
     }
   }
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 relative overflow-hidden flex flex-col gap-4 min-h-[180px]">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-          <Scale className="h-5 w-5" />
-        </div>
-        <h3 className="text-lg font-bold">Training preferences</h3>
-      </div>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        Weights are stored in kilograms and converted for display, so you can
-        switch units at any time without losing accuracy.
-      </p>
-
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Weight unit
+    <SettingsSection title="Training">
+      <SettingsRow label="Weight unit" htmlFor="weight-unit">
         <select
+          id="weight-unit"
           value={profile.weightUnit}
           disabled={isSaving}
           onChange={(e) => save({ weightUnit: e.target.value as WeightUnit })}
@@ -67,11 +60,11 @@ export default function PreferencesCard({
             </option>
           ))}
         </select>
-      </label>
+      </SettingsRow>
 
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Track effort per set
+      <SettingsRow label="Track effort per set" htmlFor="effort-metric">
         <select
+          id="effort-metric"
           value={profile.effortMetric}
           disabled={isSaving}
           onChange={(e) =>
@@ -84,12 +77,12 @@ export default function PreferencesCard({
             </option>
           ))}
         </select>
-      </label>
+      </SettingsRow>
 
       {personas.length > 0 && (
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Coach
+        <SettingsRow label="Coach" htmlFor="coach-persona">
           <select
+            id="coach-persona"
             value={profile.coachPersona}
             disabled={isSaving}
             onChange={(e) =>
@@ -102,8 +95,9 @@ export default function PreferencesCard({
               </option>
             ))}
           </select>
-        </label>
+        </SettingsRow>
       )}
-    </div>
+      <SavedNotice visible={saved} />
+    </SettingsSection>
   );
 }

@@ -1,9 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant light (&:is(.light *));
+/* The app is dark-only: pin the dark: variant to the .dark class on <html> instead of the OS setting. */
+@custom-variant dark (&:is(.dark, .dark *));
 
 @layer base {
   :root {
@@ -28,11 +29,12 @@
     --accent: #27272a;
     --accent-foreground: #f8fafc;
     
-    --destructive: #cf4d4d;
+    --destructive: #ef6b6b;
     --destructive-foreground: #f8fafc;
     
     --border: #3f3f46;
-    --input: #3f3f46;
+    /* Form control borders need 3:1 against the surface (WCAG 1.4.11); --border stays subtle for dividers. */
+    --input: #71717a;
     --ring: #10b981;
 
     --chart-1: #10b981;
@@ -102,11 +104,11 @@
   --color-ring: var(--ring);
 
   --color-success: #059669;
-  --color-error: #dc2626;
+  --color-error: var(--destructive);
   --color-warning: #d97706;
   --color-info: #2563eb;
 
-  --font-sans: 'Outfit', sans-serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -115,7 +117,12 @@
   }
 
   h1, h2, h3 {
-    @apply font-bold tracking-tight text-foreground;
+    @apply font-semibold tracking-tight text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   a {
@@ -132,10 +139,6 @@
     @apply bg-card border border-border rounded-2xl shadow-sm p-4 hover:shadow-md transition-shadow;
   }
 
-  .btn-primary {
-    @apply bg-primary text-primary-foreground hover:brightness-110 shadow-md shadow-primary/10 px-5 py-2.5 rounded-xl font-bold transition-all active:scale-95;
-  }
-
   .errorMessage {
     @apply mt-4 text-sm font-medium text-error bg-error/5 p-3 rounded-xl border border-error/20;
   }
@@ -144,16 +147,17 @@
     @apply flex flex-col gap-4
   }
 
-  .container {
-    @apply w-full max-w-5xl mx-auto py-4 px-2 md:px-4;
+  /* Page content column. (Named .page so it no longer shadows Tailwind's container utility.) */
+  .page {
+    @apply w-full max-w-5xl mx-auto py-4 px-4;
   }
 
-  .backdrop {
-    @apply fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4
-  }
+}
 
-  .modal { 
-    @apply bg-card border border-border rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col shadow-xl
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -166,14 +170,6 @@
 }
 
 @theme inline {
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -229,5 +225,16 @@
     background-color: var(--color-primary);;
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

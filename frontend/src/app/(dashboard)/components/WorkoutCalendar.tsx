@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Workout } from "@/src/features/workout/types";
 import { getWorkoutsInRange } from "@/src/features/workout/actions";
-import { toast } from "sonner";
+import ErrorState from "@/src/components/ErrorState";
+import { LoadingRegion } from "@/src/components/ui/skeleton";
+import MonthWorkoutList from "./MonthWorkoutList";
+import { MonthListSkeleton } from "../workouts/components/WorkoutsSkeleton";
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,6 +21,9 @@ export default function WorkoutsCalendar() {
     month: string;
     workouts: Workout[];
   } | null>(null);
+
+  const [failedMonth, setFailedMonth] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -42,7 +48,7 @@ export default function WorkoutsCalendar() {
         if (response.success) {
           setLoaded({ month: monthKey, workouts: response.data });
         } else {
-          toast.error(response.error);
+          setFailedMonth(monthKey);
         }
       },
     );
@@ -50,7 +56,13 @@ export default function WorkoutsCalendar() {
     return () => {
       ignore = true;
     };
-  }, [monthKey, daysInMonth]);
+    // attempt re-runs the load when the user taps "Try again".
+  }, [monthKey, daysInMonth, attempt]);
+
+  const retryLoad = () => {
+    setFailedMonth(null);
+    setAttempt((count) => count + 1);
+  };
 
   const workouts = loaded?.month === monthKey ? loaded.workouts : [];
 
@@ -90,8 +102,8 @@ export default function WorkoutsCalendar() {
 
   return (
     <div className="">
-      <div className="flex items-center justify-between mb-6">
-        <div className="container flex items-center gap-2">
+      <div className="page flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
           <CalendarIcon className="h-5 w-5 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight">
             {monthNames[month]} {year}
@@ -115,7 +127,7 @@ export default function WorkoutsCalendar() {
         </div>
       </div>
 
-      <div className="mx-1 mb-4 border border-border bg-card rounded-2xl overflow-hidden shadow-sm">
+      <div className="mx-4 mb-4 border border-border bg-card rounded-2xl overflow-hidden shadow-sm">
         <div className="grid grid-cols-7 border-b border-border bg-muted/30 text-center py-3">
           {weekDays.map((day) => (
             <span
@@ -173,6 +185,22 @@ export default function WorkoutsCalendar() {
           })}
         </div>
       </div>
+
+      <section className="page pb-4">
+        <h2 className="mb-2 text-base">Workouts this month</h2>
+        {failedMonth === monthKey ? (
+          <ErrorState
+            title="Could not load this month's workouts"
+            onRetry={retryLoad}
+          />
+        ) : loaded?.month === monthKey ? (
+          <MonthWorkoutList workouts={workouts} />
+        ) : (
+          <LoadingRegion label="Loading workouts">
+            <MonthListSkeleton rows={3} />
+          </LoadingRegion>
+        )}
+      </section>
     </div>
   );
 }

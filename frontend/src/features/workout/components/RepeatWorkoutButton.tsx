@@ -25,7 +25,14 @@ const hasWorkoutInProgress = () => {
   }
 };
 
-export default function RepeatWorkoutButton({ workout }: { workout: Workout }) {
+export default function RepeatWorkoutButton({
+  workout,
+  routineName = null,
+}: {
+  workout: Workout;
+  /** Shown on the resume bar while the repeated workout is in progress. */
+  routineName?: string | null;
+}) {
   const router = useRouter();
   const { setWorkoutData, resetState } = useWorkout();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -41,7 +48,7 @@ export default function RepeatWorkoutButton({ workout }: { workout: Workout }) {
     resetState();
     setWorkoutData({
       routineId: workout.routineId ?? null,
-      routineName: null,
+      routineName,
       currentExerciseId: exercises[0].id,
       exercises,
       startedAt: new Date(),

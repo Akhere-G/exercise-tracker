@@ -2,11 +2,17 @@ import BodyChart from "@/src/app/(dashboard)/workouts/summary/[workoutId]/compon
 import { MuscleStat } from "../types";
 import { getMuscleChartData } from "../utils";
 
-export default function MuscleBreakdown({ muscles }: { muscles: MuscleStat[] }) {
+export default function MuscleBreakdown({
+  muscles,
+}: {
+  muscles: MuscleStat[];
+}) {
   if (muscles.length === 0) return null;
 
   const data = getMuscleChartData(muscles);
-  const maxSets = Math.max(...muscles.map((m) => m.primarySets + m.secondarySets));
+  const maxSets = Math.max(
+    ...muscles.map((m) => m.primarySets + m.secondarySets),
+  );
 
   return (
     <section>

@@ -59,7 +59,7 @@ async function addExercises(
   user: ReturnType<typeof renderForm>["user"],
   names: string[],
 ) {
-  await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+  await user.click(screen.getByRole("button", { name: "Add exercise" }));
   const picker = await screen.findByRole("dialog");
   for (const name of names) {
     await user.click(
@@ -145,7 +145,28 @@ describe("routine form", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("name is a required field")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Some fields need attention",
+    );
     expect(submitAction).not.toHaveBeenCalled();
+  });
+
+  it("tells the user when saving throws instead of failing silently", async () => {
+    submitAction.mockRejectedValue(new Error("network down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { user } = renderForm();
+    await user.type(screen.getByLabelText("Name"), "Push day");
+    await addExercises(user, ["Push Up"]);
+    await user.type(within(card("Push Up")).getByLabelText("Reps"), "15");
+
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining("Could not save the routine"),
+      ),
+    );
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("requires reps for rep-based exercises", async () => {
@@ -174,6 +195,26 @@ describe("routine form", () => {
       "Plank",
       "Bench Press",
     ]);
+  });
+
+  it("reorders exercises with the move buttons, without dragging", async () => {
+    const { user } = renderForm();
+    await addExercises(user, ["Bench Press", "Squat"]);
+    const order = () =>
+      screen
+        .getAllByRole("group", { name: /Bench Press|Squat/ })
+        .map((group) => group.getAttribute("aria-label"));
+
+    expect(
+      screen.getByRole("button", { name: "Move Bench Press up" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Move Squat down" }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Move Squat up" }));
+
+    expect(order()).toEqual(["Squat", "Bench Press"]);
   });
 
   it("links and unlinks a superset", async () => {
@@ -308,7 +349,7 @@ describe("exercise picker", () => {
     const { user } = renderForm(routine);
     await screen.findByDisplayValue("Push day");
 
-    await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+    await user.click(screen.getByRole("button", { name: "Add exercise" }));
     const picker = await screen.findByRole("dialog");
     expect(
       await within(picker).findByRole("button", { name: /Bench Press/ }),
@@ -338,7 +379,7 @@ describe("exercise picker", () => {
 
   it("shows when a search finds nothing, and when loading fails", async () => {
     const { user } = renderForm();
-    await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+    await user.click(screen.getByRole("button", { name: "Add exercise" }));
     const picker = await screen.findByRole("dialog");
 
     await user.type(
@@ -346,7 +387,7 @@ describe("exercise picker", () => {
       "zzz",
     );
     expect(
-      await within(picker).findByText("No exercises found."),
+      await within(picker).findByText("No exercises found"),
     ).toBeInTheDocument();
 
     vi.mocked(getAllExercises).mockRejectedValue(new Error("offline"));
@@ -355,7 +396,10 @@ describe("exercise picker", () => {
       "z",
     );
     expect(
-      await within(picker).findByText("Failed to load exercises."),
+      await within(picker).findByText("Could not load exercises"),
+    ).toBeInTheDocument();
+    expect(
+      within(picker).getByRole("button", { name: "Try again" }),
     ).toBeInTheDocument();
   });
 });
@@ -387,7 +431,7 @@ describe("routine targets", () => {
     renderWithProviders(
       <RoutineForm
         submitAction={submitAction}
-        sumbitText="Edit"
+        sumbitText="Save routine"
         initalData={makeRoutine({
           routineItems: [
             makeRoutineItem(benchPress, {

@@ -1,3 +1,4 @@
+import EmptyState from "@/src/components/EmptyState";
 import { Card, CardContent } from "@/src/components/card";
 import {
   Accordion,
@@ -22,7 +23,10 @@ export default function ExerciseHistory({
     return (
       <Card className="m-1">
         <CardContent>
-          <h3 className="p-4 text-center">No Data</h3>
+          <EmptyState
+            title="No history yet"
+            description="Sets you log for this exercise appear here."
+          />
         </CardContent>
       </Card>
     );

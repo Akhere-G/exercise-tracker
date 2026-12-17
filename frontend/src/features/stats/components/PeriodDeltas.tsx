@@ -12,10 +12,15 @@ const FIELDS = [
   { key: "totalDurationSecs", label: "Time" },
 ] as const;
 
-const formatChange = (key: (typeof FIELDS)[number]["key"], delta: DeltaValue) => {
+const formatChange = (
+  key: (typeof FIELDS)[number]["key"],
+  delta: DeltaValue,
+) => {
   if (key === "totalDurationSecs") return formatSignedDuration(delta.change);
   if (key === "totalVolume")
-    return delta.percent === null ? "–" : `${delta.percent > 0 ? "+" : ""}${delta.percent}%`;
+    return delta.percent === null
+      ? "–"
+      : `${delta.percent > 0 ? "+" : ""}${delta.percent}%`;
   return formatSignedCount(delta.change);
 };
 
@@ -33,13 +38,17 @@ export default function PeriodDeltas({
       {FIELDS.map(({ key, label }) => {
         const delta = response.data.deltas[key];
         if (!delta) return null;
-        const Icon = delta.change > 0 ? ArrowUp : delta.change < 0 ? ArrowDown : Minus;
+        const Icon =
+          delta.change > 0 ? ArrowUp : delta.change < 0 ? ArrowDown : Minus;
         return (
           <span
             key={key}
             className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5"
           >
-            <Icon size={12} className={delta.change > 0 ? "text-primary" : ""} />
+            <Icon
+              size={12}
+              className={delta.change > 0 ? "text-primary" : ""}
+            />
             {label}
             {` ${formatChange(key, delta)}`}
           </span>

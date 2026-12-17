@@ -93,8 +93,32 @@ describe("weigh-in history", () => {
     expect(deleteBodyWeight).toHaveBeenCalledWith(2);
   });
 
+  it("offers Undo after a delete, which saves the weigh-in again", async () => {
+    vi.mocked(deleteBodyWeight).mockResolvedValue({ success: true, data: 2 });
+    vi.mocked(saveBodyWeight).mockResolvedValue({
+      success: true,
+      data: weights[1],
+    });
+    const { user } = renderWithProviders(<BodyWeightList weights={weights} />);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Delete weigh-in on Mon, 2 Nov 2026",
+      }),
+    );
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    const [message, options] = vi.mocked(toast.success).mock.calls[0];
+    expect(message).toBe("Weigh-in deleted");
+    const { action } = options as unknown as {
+      action: { onClick: () => Promise<void> };
+    };
+    await action.onClick();
+    expect(saveBodyWeight).toHaveBeenCalledWith("2026-11-02", 80.5);
+  });
+
   it("has an empty state", () => {
     renderWithProviders(<BodyWeightList weights={[]} />);
-    expect(screen.getByText("No weigh-ins yet.")).toBeInTheDocument();
+    expect(screen.getByText("No weigh-ins yet")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,10 @@
 "use client";
-import { Drawer, DrawerContent } from "@/src/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+} from "@/src/components/ui/drawer";
+import EmptyState from "@/src/components/EmptyState";
 import {
   Tabs,
   TabsContent,
@@ -40,7 +45,10 @@ export default function ExerciseDetails({
           setTimeout(() => router.back(), 500);
         }}
       >
-        <DrawerContent className="border-secondary">
+        <DrawerContent
+          className="border-secondary"
+          aria-describedby={undefined}
+        >
           {exercise && workoutSets ? (
             <ExerciseDetail
               exercise={exercise}
@@ -48,8 +56,9 @@ export default function ExerciseDetails({
               achievementsPromise={achievementsPromise}
             />
           ) : (
-            <div className="container">
-              <p>Not Found</p>
+            <div className="page">
+              <DrawerTitle className="sr-only">Exercise not found</DrawerTitle>
+              <EmptyState title="Exercise not found" />
             </div>
           )}
         </DrawerContent>
@@ -94,8 +103,8 @@ function ExerciseDetail({
         />
       </div>
 
-      <div className="container">
-        <h2 className="text-2xl">{name}</h2>
+      <div className="page">
+        <DrawerTitle className="text-2xl">{name}</DrawerTitle>
         <div className="flex justify-between">
           <p className="flex items-center text-muted-foreground capitalize ">
             <span className="flex flex-wrap items-center ">

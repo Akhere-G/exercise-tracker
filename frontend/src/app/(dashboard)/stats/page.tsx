@@ -1,4 +1,5 @@
-import Link from "next/link";
+import PageHeader from "@/src/components/PageHeader";
+import ProgressNav from "@/src/components/ProgressNav";
 import { Suspense } from "react";
 import StatsRangeSelector from "@/src/features/stats/components/StatsRangeSelector";
 import StatsSkeleton from "@/src/features/stats/components/StatsSkeleton";
@@ -24,14 +25,10 @@ export default async function StatsPage({
   const usesRange = tab === "overview" || tab === "compare";
 
   return (
-    <div className="flex justify-center w-screen">
-      <div className="container">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <h2 className="text-2xl">Stats</h2>
-          <Link href="/body" className="text-sm underline">
-            Body weight
-          </Link>
-        </div>
+    <div className="flex justify-center w-full">
+      <div className="page">
+        <PageHeader title="Progress" />
+        <ProgressNav />
         <StatsTabs active={tab} range={range} />
         {usesRange && (
           <div className="mt-4">

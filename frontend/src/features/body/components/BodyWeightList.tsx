@@ -1,23 +1,35 @@
 "use client";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import EmptyState from "@/src/components/EmptyState";
 import { Button } from "@/src/components/ui/button";
 import { WeightText } from "@/src/features/profile/components/Weight";
-import { deleteBodyWeight } from "../actions";
+import { deleteBodyWeight, saveBodyWeight } from "../actions";
 import { BodyWeight } from "../types";
 
 export default function BodyWeightList({ weights }: { weights: BodyWeight[] }) {
-  const remove = async (id: number) => {
-    const response = await deleteBodyWeight(id);
+  const restore = async (weight: BodyWeight) => {
+    const response = await saveBodyWeight(weight.measuredOn, weight.weightKg);
     if (!response.success) toast.error(response.error);
   };
 
+  const remove = async (weight: BodyWeight) => {
+    const response = await deleteBodyWeight(weight.id);
+    if (!response.success) {
+      toast.error(response.error);
+      return;
+    }
+    toast.success("Weigh-in deleted", {
+      action: { label: "Undo", onClick: () => restore(weight) },
+    });
+  };
+
   if (weights.length === 0) {
-    return <p className="text-muted-foreground">No weigh-ins yet.</p>;
+    return <EmptyState title="No weigh-ins yet" />;
   }
 
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-y divide-border border-y border-border">
       {[...weights]
         .sort((a, b) => b.measuredOn.localeCompare(a.measuredOn))
         .map((w) => {
@@ -31,17 +43,22 @@ export default function BodyWeightList({ weights }: { weights: BodyWeight[] }) {
             },
           );
           return (
-            <li key={w.id} className="flex items-center justify-between py-2">
+            <li
+              key={w.id}
+              className="flex min-h-12 items-center justify-between"
+            >
               <span>{date}</span>
               <span className="flex items-center gap-2">
-                <WeightText kg={w.weightKg} />
+                <span className="text-lg font-semibold tabular-nums">
+                  <WeightText kg={w.weightKg} />
+                </span>
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label={`Delete weigh-in on ${date}`}
-                  onClick={() => remove(w.id)}
+                  onClick={() => remove(w)}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={16} />
                 </Button>
               </span>
             </li>

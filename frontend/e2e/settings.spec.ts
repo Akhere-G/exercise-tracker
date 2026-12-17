@@ -50,7 +50,7 @@ test("goals and body weight are saved", async ({ page, backend }) => {
   expect(entry.weightKg).toBe(80.5);
 
   await page.getByRole("button", { name: /^Delete weigh-in on/ }).click();
-  await expect(page.getByText("No weigh-ins yet.")).toBeVisible();
+  await expect(page.getByText("No weigh-ins yet")).toBeVisible();
   expect(await backend.get<unknown[]>("/body/weights")).toEqual([]);
 });
 

@@ -1,6 +1,6 @@
 import { Button } from "@/src/components/ui/button";
 import { Exercise, useWorkout } from "@/src/features/workout/store";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ExercisePickerModal } from "../../../routines/components/ExercisePickerModal";
 import { Exercise as BaseExercise } from "@/src/features/exercises/types";
 import { Check, Plus } from "lucide-react";
@@ -12,14 +12,13 @@ import {
 import { ExerciseImage } from "../../components/ExerciseImage";
 import { useRouter } from "next/navigation";
 import { useEnsurePreviousSets } from "@/src/features/workout/components/WorkoutContext";
-import {
-  SortableItem,
-  SortableList,
-} from "@/src/components/SortableList";
+import { SortableItem, SortableList } from "@/src/components/SortableList";
 import { moveItem } from "@/src/lib/reorder";
 
 const SUPERSET_COLOURS = ["bg-primary", "bg-warning", "bg-info"];
 const TOUCH_REORDER_DELAY_MS = 200;
+// A double-click fires click, click, dblclick: open the details once, not three times.
+const DUPLICATE_OPEN_WINDOW_MS = 600;
 
 export default function ExerciseList() {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,12 +26,35 @@ export default function ExerciseList() {
   const { currentExerciseId, setWorkoutData, exercises } = useWorkout();
   const router = useRouter();
   const ensurePreviousSets = useEnsurePreviousSets();
-  const onClick = (exerciseId: number) => {
+  const lastOpened = useRef<{ id: number; at: number } | null>(null);
+
+  const openDetails = (exerciseId: number, eventTime: number) => {
+    const last = lastOpened.current;
+    if (
+      last &&
+      last.id === exerciseId &&
+      eventTime - last.at < DUPLICATE_OPEN_WINDOW_MS
+    ) {
+      return;
+    }
+    lastOpened.current = { id: exerciseId, at: eventTime };
+    router.push(`/exercises/${exerciseId}`);
+  };
+
+  // Tap switches to the exercise. Tapping the one already selected opens its details.
+  const onClick = (exerciseId: number, event: MouseEvent) => {
+    if (event.detail > 1) return; // the double-click handler takes over
     if (exerciseId === currentExerciseId) {
-      router.push(`/exercises/${exerciseId}`);
+      openDetails(exerciseId, event.timeStamp);
     } else {
       setWorkoutData({ currentExerciseId: exerciseId });
     }
+  };
+
+  // Double-click (or double-tap) opens the details of any exercise.
+  const onDoubleClick = (exerciseId: number, event: MouseEvent) => {
+    setWorkoutData({ currentExerciseId: exerciseId });
+    openDetails(exerciseId, event.timeStamp);
   };
 
   const handleMoveExercise = (fromIndex: number, toIndex: number) => {
@@ -107,8 +129,12 @@ export default function ExerciseList() {
                         aria-current={
                           currentExerciseId === item.id ? "step" : undefined
                         }
-                        className={`relative block transition-opacity duration-300 ${currentExerciseId === item.id ? "cursor-pointer" : "opacity-50"}`}
-                        onClick={() => onClick(item.id)}
+                        className={`relative block rounded-lg transition-opacity duration-200 ${currentExerciseId === item.id ? "cursor-pointer ring-2 ring-primary ring-offset-2 ring-offset-secondary" : "opacity-50 hover:opacity-80"}`}
+                        title="Tap to switch, double-click for details, hold and drag to reorder"
+                        onClick={(event) => onClick(item.id, event.nativeEvent)}
+                        onDoubleClick={(event) =>
+                          onDoubleClick(item.id, event.nativeEvent)
+                        }
                       >
                         <ExerciseImage exercise={item} />
                         {isExerciseCompleted(item) && (
@@ -129,7 +155,7 @@ export default function ExerciseList() {
               className={`h-12 ${noExercises ? "" : "w-17"}`}
               onClick={() => setIsOpen(true)}
             >
-              {noExercises && "Add Exercise"}
+              {noExercises && "Add exercise"}
 
               <Plus />
             </Button>

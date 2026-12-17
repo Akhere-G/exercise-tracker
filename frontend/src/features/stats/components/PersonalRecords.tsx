@@ -5,7 +5,11 @@ import AchievementValue from "@/src/features/achievements/components/Achievement
 import { AchievementTypes } from "@/src/features/achievements/types";
 import { PersonalRecord } from "../types";
 
-export default function PersonalRecords({ records }: { records: PersonalRecord[] }) {
+export default function PersonalRecords({
+  records,
+}: {
+  records: PersonalRecord[];
+}) {
   if (records.length === 0) return null;
 
   return (

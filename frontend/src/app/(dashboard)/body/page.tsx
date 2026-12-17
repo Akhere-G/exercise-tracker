@@ -1,3 +1,7 @@
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
+import PageHeader from "@/src/components/PageHeader";
+import ProgressNav from "@/src/components/ProgressNav";
 import { getBodyWeights } from "@/src/features/body/queries";
 import BodyWeightChart from "@/src/features/body/components/BodyWeightChart";
 import BodyWeightForm from "@/src/features/body/components/BodyWeightForm";
@@ -8,19 +12,25 @@ export default async function BodyPage() {
   const weights = response.success ? response.data : [];
 
   return (
-    <div className="container flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight">Body weight</h1>
-        <p className="text-muted-foreground">
-          Log your weight to see how it trends alongside your training.
-        </p>
+    <div className="page flex flex-col gap-6">
+      <div>
+        <PageHeader title="Progress" />
+        <ProgressNav />
       </div>
-      {!response.success && (
-        <p className="text-destructive">{response.error}</p>
-      )}
       <BodyWeightForm />
-      <BodyWeightChart weights={weights} />
-      <BodyWeightList weights={weights} />
+      {!response.success ? (
+        <ErrorState title="Could not load your weigh-ins" />
+      ) : weights.length === 0 ? (
+        <EmptyState
+          title="No weigh-ins yet"
+          description="Log your first weigh-in above to start your trend."
+        />
+      ) : (
+        <>
+          <BodyWeightChart weights={weights} />
+          <BodyWeightList weights={weights} />
+        </>
+      )}
     </div>
   );
 }

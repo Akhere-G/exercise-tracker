@@ -21,7 +21,7 @@ test("plan a routine, train it, and see the results everywhere", async ({
   // 1. Create a routine through the UI.
   await page.goto("/routines/create");
   await page.getByLabel("Name").fill("Push day");
-  await page.getByRole("button", { name: "Add Exercise" }).click();
+  await page.getByRole("button", { name: "Add exercise" }).click();
   const picker = page.getByRole("dialog");
   await picker
     .getByRole("textbox", { name: "Search exercises" })
@@ -71,7 +71,7 @@ test("plan a routine, train it, and see the results everywhere", async ({
   // A rest timer starts between sets.
   await expect(page.getByRole("button", { name: "+ 15" })).toBeVisible();
   await page.getByRole("button", { name: "Complete set" }).click();
-  await page.getByRole("button", { name: "Complete Workout" }).click();
+  await page.getByRole("button", { name: "Finish workout" }).click();
 
   // 3. The summary reflects the workout and the new personal record.
   await expect(page).toHaveURL(/\/workouts\/summary\/\d+\?first=true$/);
@@ -89,14 +89,14 @@ test("plan a routine, train it, and see the results everywhere", async ({
   expect(saved.duration).toBeLessThan(600);
 
   // 4. History shows it on today's date.
-  await page.getByRole("link", { name: "Workout history" }).click();
+  await page.getByRole("link", { name: "History", exact: true }).click();
   await page
     .getByRole("link", { name: `Workout on ${localDateKey()}` })
     .click();
   await expect(page).toHaveURL(new RegExp(`/workouts/summary/${workoutId}$`));
 
   // 5. Training the routine again starts from last session's weights.
-  await page.getByRole("link", { name: "Routines" }).click();
+  await page.getByRole("link", { name: "Routines", exact: true }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(
     page.getByRole("spinbutton", { name: "Set 1 weight" }),
@@ -111,13 +111,13 @@ test("a workout without a routine records its real duration and can become a rou
   backend,
 }) => {
   await page.goto("/routines");
-  await page.getByRole("button", { name: "Start Empty Workout" }).click();
+  await page.getByRole("button", { name: "Start quick workout" }).click();
   await expect(page).toHaveURL(/\/workouts\/active$/);
   await expect(
     page.getByRole("heading", { name: "No exercises" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Add Exercise" }).click();
+  await page.getByRole("button", { name: "Add exercise" }).click();
   const picker = page.getByRole("dialog");
   await picker
     .getByRole("textbox", { name: "Search exercises" })
@@ -129,7 +129,7 @@ test("a workout without a routine records its real duration and can become a rou
   // Finish early from the menu: only the completed set is saved.
   await page.getByRole("button", { name: "Complete set" }).first().click();
   await page.getByRole("button", { name: "Exercise options" }).click();
-  await page.getByRole("menuitem", { name: "Finish Workout" }).click();
+  await page.getByRole("menuitem", { name: "Finish workout" }).click();
   await page
     .getByRole("dialog", { name: "Finish workout?" })
     .getByRole("button", { name: "Finish" })

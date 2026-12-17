@@ -1,15 +1,36 @@
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { WeightText } from "@/src/features/profile/components/Weight";
 import { DeltaValue, PeriodComparison } from "../types";
-import { formatDuration, formatNumber, formatSignedCount, formatSignedDuration } from "../utils";
+import {
+  formatDuration,
+  formatNumber,
+  formatSignedCount,
+  formatSignedDuration,
+} from "../utils";
 
 const ROWS = [
-  { key: "workoutCount", label: "Workouts", format: (v: number) => formatNumber(v) },
+  {
+    key: "workoutCount",
+    label: "Workouts",
+    format: (v: number) => formatNumber(v),
+  },
   { key: "totalSets", label: "Sets", format: (v: number) => formatNumber(v) },
   { key: "totalVolume", label: "Volume", kg: true },
-  { key: "totalDurationSecs", label: "Time", format: (v: number) => formatDuration(v) },
-  { key: "averageDurationSecs", label: "Avg workout", format: (v: number) => formatDuration(v) },
-  { key: "activeDays", label: "Active days", format: (v: number) => formatNumber(v) },
+  {
+    key: "totalDurationSecs",
+    label: "Time",
+    format: (v: number) => formatDuration(v),
+  },
+  {
+    key: "averageDurationSecs",
+    label: "Avg workout",
+    format: (v: number) => formatDuration(v),
+  },
+  {
+    key: "activeDays",
+    label: "Active days",
+    format: (v: number) => formatNumber(v),
+  },
 ] as const;
 
 type Row = (typeof ROWS)[number];
@@ -20,9 +41,12 @@ const show = (row: Row, value: number) =>
 
 const change = (key: OverviewKey, delta: DeltaValue | undefined) => {
   if (!delta) return "–";
-  if (key === "workoutCount" || key === "totalSets") return formatSignedCount(delta.change);
+  if (key === "workoutCount" || key === "totalSets")
+    return formatSignedCount(delta.change);
   if (key === "totalDurationSecs") return formatSignedDuration(delta.change);
-  return delta.percent === null ? "–" : `${delta.percent > 0 ? "+" : ""}${delta.percent}%`;
+  return delta.percent === null
+    ? "–"
+    : `${delta.percent > 0 ? "+" : ""}${delta.percent}%`;
 };
 
 export default function PeriodCompare({
@@ -54,15 +78,27 @@ export default function PeriodCompare({
             {ROWS.map((row) => {
               const key: OverviewKey = row.key;
               const delta = comparison.deltas[key];
-              const Icon = !delta || delta.change === 0 ? Minus : delta.change > 0 ? ArrowUp : ArrowDown;
+              const Icon =
+                !delta || delta.change === 0
+                  ? Minus
+                  : delta.change > 0
+                    ? ArrowUp
+                    : ArrowDown;
               return (
                 <tr key={key} className="border-t border-border">
                   <td className="py-2">{row.label}</td>
-                  <td className="py-2">{show(row, comparison.previous[key])}</td>
-                  <td className="py-2 font-medium">{show(row, comparison.current[key])}</td>
+                  <td className="py-2">
+                    {show(row, comparison.previous[key])}
+                  </td>
+                  <td className="py-2 font-medium">
+                    {show(row, comparison.current[key])}
+                  </td>
                   <td className="py-2">
                     <span className="inline-flex items-center gap-1">
-                      <Icon size={12} className={delta?.change > 0 ? "text-primary" : ""} />
+                      <Icon
+                        size={12}
+                        className={delta?.change > 0 ? "text-primary" : ""}
+                      />
                       {change(key, delta)}
                     </span>
                   </td>

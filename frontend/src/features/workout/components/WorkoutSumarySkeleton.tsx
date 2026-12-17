@@ -1,64 +1,56 @@
-import { Weight } from "lucide-react";
+import { LoadingRegion, Skeleton } from "@/src/components/ui/skeleton";
 import AchievementSkeleton from "../../achievements/components/AchievementSkeleton";
 
+const ACTION_COUNT = 4;
+const STAT_COUNT = 3;
+const EXERCISE_COUNT = 3;
+
+/** The workout summary: date, actions, stats, body figures, exercises, achievements. */
 export default function WorkoutSummarySkeleton() {
   return (
-    <div className="flex w-screen justify-center">
-      <div className="container animate-pulse">
-        <div className="mb-5 flex items-center justify-between">
-          <div className="h-15 w-48 rounded bg-muted " />
-        </div>
+    <div className="flex w-full justify-center">
+      <div className="page flex flex-col gap-6">
+        <LoadingRegion label="Loading workout" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-56" />
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: ACTION_COUNT }, (_, i) => (
+                <Skeleton key={i} className="h-10 w-24 rounded-lg" />
+              ))}
+            </div>
+          </div>
 
-        <div className="flex gap-4 flex-wrap mb-6">
-          {Array(3)
-            .fill(1)
-            .map((a, i) => (
-              <div
-                key={i}
-                className="flex-1 min-w-30 bg-card border border-muted  rounded-xl p-4"
-              >
-                <div className="flex flex-col items-center justify-center gap-1">
-                  <div className="flex gap-2 items-center">
-                    <Weight size={20} />
-                    <p className="bg-muted rounded-sm w-10 h-5" />
-                  </div>
-                  <div className="bg-muted rounded-sm w-13 h-4" />
-                </div>
+          <div className="grid grid-cols-2 gap-x-6 md:grid-cols-3">
+            {Array.from({ length: STAT_COUNT }, (_, i) => (
+              <div key={i} className="border-t border-border py-3">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="mt-2 h-7 w-24" />
               </div>
             ))}
-        </div>
+          </div>
 
-        <div className="flex justify-center gap-4">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-72 w-40 rounded-lg bg-card border border-muted sm:w-48"
-            />
-          ))}
-        </div>
+          <div className="flex justify-center gap-4">
+            {Array.from({ length: 2 }, (_, i) => (
+              <Skeleton key={i} className="h-72 w-40 rounded-lg sm:w-48" />
+            ))}
+          </div>
 
-        <div className="mt-6">
-          <div className="mb-4 h-8 w-32 rounded bg-caed" />
-
-          <div className="mb-4 flex flex-wrap gap-4">
-            {Array.from({ length: 3 }).map((_, i) => (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-6 w-28" />
+            {Array.from({ length: EXERCISE_COUNT }, (_, i) => (
               <div
                 key={i}
-                className="flex flex-1 items-center gap-3 rounded-lg border bg-card border border-muted border-muted p-4"
+                className="flex items-center gap-3 rounded-xl border border-border p-4"
               >
-                <div className="w-17 h-12 shrink-0 rounded-md bg-muted" />
+                <Skeleton className="h-12 w-17 shrink-0" />
                 <div className="flex flex-col gap-2">
-                  <div className="h-6 w-45 rounded bg-muted" />
-                  <div className="flex gap-4">
-                    <div className="h-4 w-16 rounded bg-muted" />
-                    <div className="h-4 w-16 rounded bg-muted" />
-                  </div>
+                  <Skeleton className="h-5 w-44" />
+                  <Skeleton className="h-4 w-32" />
                 </div>
               </div>
             ))}
           </div>
-        </div>
-
+        </LoadingRegion>
         <AchievementSkeleton />
       </div>
     </div>

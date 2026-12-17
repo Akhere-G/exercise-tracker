@@ -15,6 +15,7 @@ import {
   getActiveSupersetGroup,
   getDefaultSets,
   isExerciseCompleted,
+  isWorkoutCompleted,
   linkWithNext,
   unlinkSuperset,
 } from "@/src/features/workout/utils";
@@ -29,6 +30,7 @@ import {
   DialogTitle,
 } from "@/src/components/ui/dialog";
 import { useRouter } from "next/navigation";
+import { moveItem } from "@/src/lib/reorder";
 import { track } from "@/src/features/analytics/utils";
 import ProgressionChip from "@/src/features/progression/components/ProgressionChip";
 
@@ -56,8 +58,10 @@ export default function ExerciseDetails({
   const currentExercise = exercises.find((e) => e.id === currentExerciseId);
   const currentIndex = exercises.findIndex((e) => e.id === currentExerciseId);
   const isInSuperset =
-    !!currentExercise && getActiveSupersetGroup(exercises, currentExercise) !== null;
-  const canLinkWithNext = currentIndex >= 0 && currentIndex < exercises.length - 1;
+    !!currentExercise &&
+    getActiveSupersetGroup(exercises, currentExercise) !== null;
+  const canLinkWithNext =
+    currentIndex >= 0 && currentIndex < exercises.length - 1;
 
   async function replaceExercise(newExercises: Exercise[]) {
     const exisiting: Record<number, boolean> = {};
@@ -71,25 +75,30 @@ export default function ExerciseDetails({
     const previous = await ensurePreviousSets([newExercise.id]);
 
     // Read the store again: it may have changed while the sets were loading.
-    const updatedExercises = useWorkout
-      .getState()
-      .exercises.map((e) =>
-        e.id === replacedId
-          ? {
-              ...newExercise,
-              sets: getDefaultSets(newExercise, e, {
-                previousSets: previous[newExercise.id],
-              }),
-              supersetGroup: e.supersetGroup,
-            }
-          : e,
-      );
+    const updatedExercises = useWorkout.getState().exercises.map((e) =>
+      e.id === replacedId
+        ? {
+            ...newExercise,
+            sets: getDefaultSets(newExercise, e, {
+              previousSets: previous[newExercise.id],
+            }),
+            supersetGroup: e.supersetGroup,
+          }
+        : e,
+    );
 
     setWorkoutData({
       exercises: updatedExercises,
       currentExerciseId: newExercise.id,
     });
     setIsExerciseModalOpen(false);
+  }
+
+  // The same reorder as dragging the exercise strip, without the gesture.
+  function moveCurrentExercise(offset: -1 | 1) {
+    setWorkoutData({
+      exercises: moveItem(exercises, currentIndex, currentIndex + offset),
+    });
   }
 
   function removeLastSet() {
@@ -141,7 +150,7 @@ export default function ExerciseDetails({
                 setCancelModalOpen(true);
               }}
             >
-              Cancel Workout
+              Cancel workout
             </Button>
           </div>
         ) : (
@@ -159,66 +168,98 @@ export default function ExerciseDetails({
               </div>
               <ProgressionChip exercise={currentExercise} />
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger aria-label="Exercise options">
-                <MoreVertical size={16} />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem
-                  onClick={() => router.push(`/exercises/${currentExerciseId}`)}
+            <div className="flex shrink-0 items-center gap-1">
+              {/* Once every set is done the large button at the bottom takes over. */}
+              {canComplete && !isWorkoutCompleted(exercises) && (
+                <Button
+                  size="sm"
+                  disabled={isCompleting}
+                  onClick={() => setFinishModalOpen(true)}
                 >
-                  Details
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={removeLastSet}>
-                  Remove Last set
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setRestModalOpen(true)}>
-                  Rest time…
-                </DropdownMenuItem>
-                {canLinkWithNext && (
+                  Finish workout
+                </Button>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="Exercise options"
+                  className="flex size-10 items-center justify-center rounded-lg hover:bg-muted"
+                >
+                  <MoreVertical size={18} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
                   <DropdownMenuItem
                     onClick={() =>
-                      setWorkoutData({
-                        exercises: linkWithNext(exercises, currentExerciseId),
-                      })
+                      router.push(`/exercises/${currentExerciseId}`)
                     }
                   >
-                    Superset with next exercise
+                    Details
                   </DropdownMenuItem>
-                )}
-                {isInSuperset && (
+                  {currentIndex > 0 && (
+                    <DropdownMenuItem onClick={() => moveCurrentExercise(-1)}>
+                      Move earlier
+                    </DropdownMenuItem>
+                  )}
+                  {canLinkWithNext && (
+                    <DropdownMenuItem onClick={() => moveCurrentExercise(1)}>
+                      Move later
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={removeLastSet}>
+                    Remove last set
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setRestModalOpen(true)}>
+                    Rest time…
+                  </DropdownMenuItem>
+                  {canLinkWithNext && (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        setWorkoutData({
+                          exercises: linkWithNext(exercises, currentExerciseId),
+                        })
+                      }
+                    >
+                      Superset with next exercise
+                    </DropdownMenuItem>
+                  )}
+                  {isInSuperset && (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        setWorkoutData({
+                          exercises: unlinkSuperset(
+                            exercises,
+                            currentExerciseId,
+                          ),
+                        })
+                      }
+                    >
+                      Remove from superset
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
-                    onClick={() =>
-                      setWorkoutData({
-                        exercises: unlinkSuperset(exercises, currentExerciseId),
-                      })
-                    }
+                    onClick={() => setIsExerciseModalOpen(true)}
                   >
-                    Remove from superset
+                    Replace exercise
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => setIsExerciseModalOpen(true)}>
-                  Replace Exercise
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => setRemoveModalOpen(true)}
-                >
-                  Remove Exercise
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => setCancelModalOpen(true)}
-                >
-                  Cancel Workout
-                </DropdownMenuItem>
-                {canComplete && (
-                  <DropdownMenuItem onClick={() => setFinishModalOpen(true)}>
-                    Finish Workout
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setRemoveModalOpen(true)}
+                  >
+                    Remove exercise
                   </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setCancelModalOpen(true)}
+                  >
+                    Cancel workout
+                  </DropdownMenuItem>
+                  {canComplete && (
+                    <DropdownMenuItem onClick={() => setFinishModalOpen(true)}>
+                      Finish workout
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </>
         )}
         {currentExercise && (
@@ -273,7 +314,7 @@ export default function ExerciseDetails({
             <DialogFooter>
               <DialogClose>Continue workout</DialogClose>
               <Button variant="destructive" onClick={cancelWorkout}>
-                Cancel Workout
+                Cancel workout
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -296,7 +337,7 @@ export default function ExerciseDetails({
             onClose={() => setIsExerciseModalOpen(false)}
             onSelect={replaceExercise}
             selectMany={false}
-            title="Replace Exercise"
+            title="Replace exercise"
             submitBtnText="Replace"
             defaultMuscle={currentExercise.muscles[0]?.name}
           />

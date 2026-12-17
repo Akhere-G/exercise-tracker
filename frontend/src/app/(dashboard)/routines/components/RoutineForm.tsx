@@ -112,6 +112,9 @@ export default function RoutineForm({
         track("create_routine_failed", { reason: "exception" });
       }
       console.error(err);
+      toast.error(
+        "Could not save the routine. Check your connection and try again.",
+      );
     }
   };
 
@@ -217,8 +220,14 @@ export default function RoutineForm({
             variant="secondary"
             onClick={() => setIsModalOpen(true)}
           >
-            Add Exercise
+            Add exercise
           </Button>
+
+          {Object.keys(formState.errors).length > 0 && (
+            <p role="alert" className="text-sm text-error">
+              Some fields need attention. Check the highlighted fields above.
+            </p>
+          )}
 
           {/* Disabled while saving so a double click cannot create two routines. */}
           <Button type="submit" disabled={formState.isSubmitting}>

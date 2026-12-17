@@ -21,14 +21,14 @@ export default async function EditWorkoutPage({
 
   if (!workout) {
     return (
-      <div className="container">
+      <div className="page">
         <h2>Workout not found</h2>
       </div>
     );
   }
 
   return (
-    <div className="container relative">
+    <div className="page relative">
       <Card>
         <CardHeader>
           <CardTitle className="title mb-2">Edit Workout</CardTitle>

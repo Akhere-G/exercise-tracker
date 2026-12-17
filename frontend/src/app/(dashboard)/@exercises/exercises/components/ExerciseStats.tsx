@@ -92,7 +92,7 @@ export default function ExerciseStats({
   const enduranceSets = sets.filter((s) => (s.reps || 0) >= 13).length;
 
   return (
-    <div className="container p-0.5">
+    <div className="page p-0.5">
       <div className="flex flex-wrap gap-4 mb-6">
         {isWeightsExercise(exercise) && (
           <ExerciseStat

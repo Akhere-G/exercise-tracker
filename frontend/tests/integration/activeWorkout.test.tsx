@@ -70,6 +70,22 @@ const lastBench: PreviousSet[] = [
   }),
 ];
 
+/**
+ * Finishes the way a user can: the large button once every set is done,
+ * otherwise the header button and its confirmation. Returns the last button
+ * pressed, so a test can press it again.
+ */
+async function finishWorkout(user: ReturnType<typeof renderWorkout>["user"]) {
+  let button = screen.getByRole("button", { name: "Finish workout" });
+  await user.click(button);
+  const dialog = screen.queryByRole("dialog", { name: "Finish workout?" });
+  if (dialog) {
+    button = within(dialog).getByRole("button", { name: "Finish" });
+    await user.click(button);
+  }
+  return button;
+}
+
 function renderWorkout({
   routine = benchFirst,
   previous = { [benchPress.id]: lastBench },
@@ -204,7 +220,7 @@ describe("active workout from a routine", () => {
       (await screen.findAllByRole("button", { name: "Complete set" }))[0],
     );
 
-    await user.click(screen.getByRole("button", { name: "Complete Workout" }));
+    await finishWorkout(user);
 
     await waitFor(() => expect(createWorkout).toHaveBeenCalledTimes(1));
     expect(savedWorkout()).toMatchObject({
@@ -242,7 +258,7 @@ describe("active workout from a routine", () => {
     await user.click(screen.getByRole("button", { name: "Complete set" }));
     expect(useTimer.getState().isRunning).toBe(false);
 
-    await user.click(screen.getByRole("button", { name: "Complete Workout" }));
+    await finishWorkout(user);
 
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith(
@@ -262,8 +278,7 @@ describe("active workout from a routine", () => {
       (await screen.findAllByRole("button", { name: "Complete set" }))[0],
     );
 
-    const finish = screen.getByRole("button", { name: "Complete Workout" });
-    await user.click(finish);
+    const finish = await finishWorkout(user);
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Server unavailable"),
@@ -288,8 +303,7 @@ describe("active workout from a routine", () => {
       (await screen.findAllByRole("button", { name: "Complete set" }))[0],
     );
 
-    const finish = screen.getByRole("button", { name: "Complete Workout" });
-    await user.click(finish);
+    const finish = await finishWorkout(user);
     await user.click(finish);
 
     expect(createWorkout).toHaveBeenCalledTimes(1);
@@ -369,7 +383,7 @@ describe("resuming and recovering a workout", () => {
 
     const { user } = renderWorkout({ routine: benchFirst });
     await screen.findByRole("spinbutton", { name: "Set 1 weight" });
-    await user.click(screen.getByRole("button", { name: "Complete Workout" }));
+    await finishWorkout(user);
 
     await waitFor(() => expect(createWorkout).toHaveBeenCalled());
     expect(savedWorkout().routineId).toBe(9);
@@ -410,7 +424,7 @@ describe("workout menu", () => {
 
     await user.click(screen.getByRole("button", { name: "Exercise options" }));
     await user.click(
-      await screen.findByRole("menuitem", { name: "Remove Exercise" }),
+      await screen.findByRole("menuitem", { name: "Remove exercise" }),
     );
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
@@ -462,11 +476,11 @@ describe("workout menu", () => {
       await screen.findByRole("button", { name: "Exercise options" }),
     );
     await user.click(
-      await screen.findByRole("menuitem", { name: "Cancel Workout" }),
+      await screen.findByRole("menuitem", { name: "Cancel workout" }),
     );
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Cancel Workout",
+        name: "Cancel workout",
       }),
     );
 
@@ -489,7 +503,7 @@ describe("empty workout", () => {
     ).toBeInTheDocument();
     expect(useWorkout.getState().startedAt).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+    await user.click(screen.getByRole("button", { name: "Add exercise" }));
     await user.click(
       await screen.findByRole("button", {
         name: /Bench Press/,
@@ -508,10 +522,79 @@ describe("empty workout", () => {
     await user.click(
       screen.getAllByRole("button", { name: "Complete set" })[0],
     );
-    await user.click(screen.getByRole("button", { name: "Complete Workout" }));
+    await finishWorkout(user);
 
     await waitFor(() => expect(createWorkout).toHaveBeenCalled());
     expect(savedWorkout().routineId).toBeUndefined();
     expect(savedWorkout().duration).toBeLessThan(60);
+  });
+});
+
+describe("exercise strip", () => {
+  const tile = (exercise: { name: string }) =>
+    screen.getByRole("button", { name: exercise.name });
+
+  it("can move the current exercise from the menu, without dragging", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+
+    await user.click(screen.getByRole("button", { name: "Exercise options" }));
+    expect(
+      screen.queryByRole("menuitem", { name: "Move earlier" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Move later" }));
+
+    expect(useWorkout.getState().exercises.map((e) => e.name)).toEqual([
+      pushUp.name,
+      benchPress.name,
+    ]);
+  });
+
+  it("a single click switches to another exercise without opening its details", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+    expect(tile(benchPress)).toHaveAttribute("aria-current", "step");
+
+    await user.click(tile(pushUp));
+
+    expect(tile(pushUp)).toHaveAttribute("aria-current", "step");
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("a double click opens the details of the exercise exactly once", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+
+    await user.dblClick(tile(pushUp));
+
+    expect(tile(pushUp)).toHaveAttribute("aria-current", "step");
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith(`/exercises/${pushUp.id}`);
+  });
+
+  it("clicking the selected exercise opens its details", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+
+    await user.click(tile(benchPress));
+
+    expect(router.push).toHaveBeenCalledWith(`/exercises/${benchPress.id}`);
+  });
+
+  it("shows a visible Finish workout button once a set is complete", async () => {
+    const { user } = renderWorkout();
+    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
+    expect(
+      screen.queryByRole("button", { name: "Finish workout" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole("button", { name: "Complete set" })[0],
+    );
+
+    await user.click(screen.getByRole("button", { name: "Finish workout" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Finish workout?" }),
+    ).toBeInTheDocument();
   });
 });

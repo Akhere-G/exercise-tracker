@@ -51,10 +51,12 @@ export default function Login() {
     }
   };
   return (
-    <div className="container">
+    <div className="page">
       <Card>
         <CardHeader>
-          <CardTitle className="title mb-2">Login</CardTitle>
+          <CardTitle className="mb-2">
+            <h1 className="text-2xl">Log in</h1>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <form className="form" onSubmit={handleSubmit(onSubmit)}>
@@ -77,10 +79,10 @@ export default function Login() {
               error={formState.errors.password?.message}
             />
             <Button disabled={isSubmitting}>
-              {isSubmitting ? "Logging in..." : "Login"}
+              {isSubmitting ? "Logging in..." : "Log in"}
             </Button>
             <DemoLoginButton variant="secondary" />
-            <Link href="/register">Create account?</Link>
+            <Link href="/register">Create an account</Link>
           </form>
         </CardContent>
       </Card>

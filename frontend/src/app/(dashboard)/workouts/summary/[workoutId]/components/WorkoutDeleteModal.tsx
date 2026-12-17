@@ -38,9 +38,9 @@ export default function WorkoutDeleteModal({
   return (
     <>
       <Button
-        variant="destructive"
+        variant="ghost"
         size="sm"
-        className="gap-2"
+        className="gap-2 text-destructive hover:text-destructive"
         onClick={() => setDeleteModalOpen(true)}
       >
         <Trash2 size={14} />

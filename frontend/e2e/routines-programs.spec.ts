@@ -22,7 +22,7 @@ test("a routine can be edited and deleted", async ({ page, backend }) => {
     .getByRole("group", { name: "Barbell Full Squat" })
     .getByLabel("Sets")
     .fill("5");
-  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("button", { name: "Save routine" }).click();
 
   await expect(page.getByRole("heading", { name: "Heavy legs" })).toBeVisible();
   const [routine] =
