@@ -55,5 +55,5 @@ test("a new user sees empty states rather than errors", async ({
   await expect(page.getByRole("link", { name: /^Workout on/ })).toHaveCount(0);
 
   await page.goto("/body");
-  await expect(page.getByText("No weigh-ins yet.")).toBeVisible();
+  await expect(page.getByText("No weigh-ins yet")).toBeVisible();
 });
