@@ -28,7 +28,7 @@ export default function StartEmptyWorkoutButton() {
         className="h-auto p-0 text-sm"
         onClick={handleClick}
       >
-        Start Empty Workout
+        Start quick workout
       </Button>
       <StartWorkoutDialog
         isOpen={isWorkoutDialogOpen}

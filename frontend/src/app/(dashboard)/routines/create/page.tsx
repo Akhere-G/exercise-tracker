@@ -16,7 +16,7 @@ export default async function CreateRoutinePage() {
     <div className="page relative">
       <Card>
         <CardHeader>
-          <CardTitle className="title mb-2">Create Routine</CardTitle>
+          <CardTitle className="title mb-2">Create routine</CardTitle>
         </CardHeader>
         <CardContent>
           <RoutineForm submitAction={createRoutine} sumbitText="Create" />

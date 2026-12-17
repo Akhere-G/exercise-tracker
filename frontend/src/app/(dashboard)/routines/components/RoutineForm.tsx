@@ -220,7 +220,7 @@ export default function RoutineForm({
             variant="secondary"
             onClick={() => setIsModalOpen(true)}
           >
-            Add Exercise
+            Add exercise
           </Button>
 
           {Object.keys(formState.errors).length > 0 && (

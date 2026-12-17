@@ -59,7 +59,7 @@ async function addExercises(
   user: ReturnType<typeof renderForm>["user"],
   names: string[],
 ) {
-  await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+  await user.click(screen.getByRole("button", { name: "Add exercise" }));
   const picker = await screen.findByRole("dialog");
   for (const name of names) {
     await user.click(
@@ -197,6 +197,26 @@ describe("routine form", () => {
     ]);
   });
 
+  it("reorders exercises with the move buttons, without dragging", async () => {
+    const { user } = renderForm();
+    await addExercises(user, ["Bench Press", "Squat"]);
+    const order = () =>
+      screen
+        .getAllByRole("group", { name: /Bench Press|Squat/ })
+        .map((group) => group.getAttribute("aria-label"));
+
+    expect(
+      screen.getByRole("button", { name: "Move Bench Press up" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Move Squat down" }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Move Squat up" }));
+
+    expect(order()).toEqual(["Squat", "Bench Press"]);
+  });
+
   it("links and unlinks a superset", async () => {
     submitAction.mockResolvedValue({ success: true, data: { id: 3 } });
     const { user } = renderForm();
@@ -329,7 +349,7 @@ describe("exercise picker", () => {
     const { user } = renderForm(routine);
     await screen.findByDisplayValue("Push day");
 
-    await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+    await user.click(screen.getByRole("button", { name: "Add exercise" }));
     const picker = await screen.findByRole("dialog");
     expect(
       await within(picker).findByRole("button", { name: /Bench Press/ }),
@@ -359,7 +379,7 @@ describe("exercise picker", () => {
 
   it("shows when a search finds nothing, and when loading fails", async () => {
     const { user } = renderForm();
-    await user.click(screen.getByRole("button", { name: "Add Exercise" }));
+    await user.click(screen.getByRole("button", { name: "Add exercise" }));
     const picker = await screen.findByRole("dialog");
 
     await user.type(
@@ -408,7 +428,7 @@ describe("routine targets", () => {
     renderWithProviders(
       <RoutineForm
         submitAction={submitAction}
-        sumbitText="Edit"
+        sumbitText="Save routine"
         initalData={makeRoutine({
           routineItems: [
             makeRoutineItem(benchPress, {

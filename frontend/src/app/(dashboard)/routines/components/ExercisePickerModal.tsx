@@ -17,7 +17,11 @@ import {
   equipmentOptions,
   muscleGroupOptions,
 } from "@/src/features/exercises/constants";
-import { Drawer, DrawerContent } from "@/src/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+} from "@/src/components/ui/drawer";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { getImageUrl } from "@/src/features/exercises/utils";
@@ -40,7 +44,7 @@ export function ExercisePickerModal({
   onSelect,
   addedExercises,
   selectMany = true,
-  title = "Add Exercises",
+  title = "Add exercises",
   submitBtnText = "Add",
   defaultMuscle = "",
 }: ExercisePickerModalProps) {
@@ -183,14 +187,17 @@ export function ExercisePickerModal({
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DrawerContent className="border-secondary">
+      <DrawerContent
+        className="border-secondary"
+        aria-describedby={undefined}
+      >
         <div className="flex items-baseline justify-between gap-4 p-4">
-          <h2 className="text-xl">{title}</h2>
+          <DrawerTitle className="text-xl">{title}</DrawerTitle>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-muted-foreground hover:text-foreground w-min"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
           >
             <X size={16} />
           </button>

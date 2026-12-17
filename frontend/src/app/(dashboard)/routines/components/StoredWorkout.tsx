@@ -27,7 +27,7 @@ export default function StoredWorkout() {
         if (workoutData.state.routineName) {
           setRoutineName(workoutData.state.routineName);
         } else {
-          setRoutineName("Standalone workout");
+          setRoutineName("Quick workout");
         }
 
         if (workoutData.state.startedAt) {

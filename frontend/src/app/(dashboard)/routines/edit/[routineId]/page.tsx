@@ -49,7 +49,7 @@ export default async function EditRoutinePage({
               "use server";
               return await editRoutine(data, Number(routineId));
             }}
-            sumbitText="Edit"
+            sumbitText="Save routine"
           />
         </CardContent>
       </Card>

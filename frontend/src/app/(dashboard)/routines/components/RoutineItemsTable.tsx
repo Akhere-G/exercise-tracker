@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/src/components/EmptyState";
 import { Button } from "@/src/components/ui/button";
 import { UseFormRegister, FieldErrors, Control } from "react-hook-form";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/src/features/routines/schema";
 import { Input } from "@/src/components/ui/input";
 import TimeInput from "@/src/components/ui/timeInput";
-import { Link2, Link2Off, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Link2, Link2Off, Trash2 } from "lucide-react";
 import {
   isCardioExercise,
   isDurationExercise,
@@ -53,9 +54,10 @@ export function RoutineItemsTable({
   return (
     <div>
       {fields.length === 0 ? (
-        <div>
-          <h2 className="text-center">No Exercises</h2>
-        </div>
+        <EmptyState
+          title="No exercises yet"
+          description="Add the exercises this routine is made of."
+        />
       ) : (
         <SortableList ids={fields.map((field) => field.id)} onMove={onMove}>
           <div className="flex flex-col gap-4 my-4">
@@ -99,31 +101,53 @@ export function RoutineItemsTable({
                           <span className="font-mono text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded mt-0.5">
                             {index + 1}
                           </span>
-                          <span className="font-semibold text-sm truncate">
+                          <span className="font-semibold text-sm line-clamp-2">
                             {exercise?.name || "Unknown"}
                           </span>
                           {group !== null && (
-                            <span className="text-[10px] uppercase tracking-wide text-primary bg-primary/10 px-1.5 py-0.5 rounded mt-0.5">
+                            <span className="text-xs uppercase tracking-wide text-primary bg-primary/10 px-1.5 py-0.5 rounded mt-0.5">
                               Superset {group}
                             </span>
                           )}
                         </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          aria-label={`Remove ${exercise?.name || "exercise"}`}
-                          onClick={() => remove(index)}
-                        >
-                          <Trash2 size={16} className="text-destructive" />
-                        </Button>
+                        <div className="flex shrink-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Move ${exercise?.name || "exercise"} up`}
+                            disabled={index === 0}
+                            onClick={() => onMove(index, index - 1)}
+                          >
+                            <ArrowUp size={16} />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Move ${exercise?.name || "exercise"} down`}
+                            disabled={!hasNext}
+                            onClick={() => onMove(index, index + 1)}
+                          >
+                            <ArrowDown size={16} />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Remove ${exercise?.name || "exercise"}`}
+                            onClick={() => remove(index)}
+                          >
+                            <Trash2 size={16} className="text-destructive" />
+                          </Button>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 text-center items-center pt-2 border-t border-border/50">
                         <div className="flex flex-col gap-1">
                           <label
                             htmlFor={`routine-item-${index}-sets`}
-                            className="text-[10px] uppercase text-muted-foreground"
+                            className="text-xs uppercase text-muted-foreground"
                           >
                             Sets
                           </label>
@@ -143,7 +167,7 @@ export function RoutineItemsTable({
                           <div className="flex flex-col gap-1">
                             <label
                               htmlFor={`routine-item-${index}-reps`}
-                              className="text-[10px] uppercase text-muted-foreground"
+                              className="text-xs uppercase text-muted-foreground"
                             >
                               Reps
                             </label>
@@ -163,7 +187,7 @@ export function RoutineItemsTable({
 
                         {hasWeight && (
                           <div className="flex flex-col gap-1">
-                            <label className="text-[10px] uppercase text-muted-foreground">
+                            <label className="text-xs uppercase text-muted-foreground">
                               Weight ({weightUnit})
                             </label>
                             <Controller
@@ -198,7 +222,7 @@ export function RoutineItemsTable({
                         <div className="flex flex-col gap-1">
                           <label
                             htmlFor={`routine-item-${index}-rest`}
-                            className="text-[10px] uppercase text-muted-foreground"
+                            className="text-xs uppercase text-muted-foreground"
                           >
                             Rest (s)
                           </label>
@@ -215,7 +239,7 @@ export function RoutineItemsTable({
 
                         {hasDuration && (
                           <div className="flex flex-col gap-1">
-                            <label className="text-[10px] uppercase text-muted-foreground">
+                            <label className="text-xs uppercase text-muted-foreground">
                               Mins
                             </label>
                             <Controller
@@ -234,7 +258,7 @@ export function RoutineItemsTable({
 
                         {hasDistance && (
                           <div className="flex flex-col gap-1">
-                            <label className="text-[10px] uppercase text-muted-foreground">
+                            <label className="text-xs uppercase text-muted-foreground">
                               Distance (m)
                             </label>
                             <Controller
