@@ -1,5 +1,6 @@
 "use client";
 import { demoLoginAction } from "@/src/features/auth/actions";
+import ErrorState from "@/src/components/ErrorState";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -24,17 +25,13 @@ export default function DemoPage() {
 
   if (error) {
     return (
-      <div className="page flex w-full flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl">Could not start the demo</h1>
-        <p role="alert" className="text-muted-foreground">
-          {error}
-        </p>
-        <div className="flex gap-4">
-          <a href="/demo" className="underline">
-            Try again
-          </a>
-          <Link href="/">Return home</Link>
-        </div>
+      <div className="page flex w-full flex-col items-center gap-2">
+        <ErrorState
+          title="Could not start the demo"
+          description={error}
+          onRetry={() => window.location.reload()}
+        />
+        <Link href="/">Return home</Link>
       </div>
     );
   }
@@ -43,7 +40,7 @@ export default function DemoPage() {
     return (
       <div className="page text-center justify-center items-center w-full flex flex-col gap-4">
         <h1 className="text-2xl">Loading demo…</h1>
-        <Loader2 className="animate-spin" />
+        <Loader2 className="animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
@@ -51,7 +48,7 @@ export default function DemoPage() {
   return (
     <div className="page text-center justify-center items-center w-full flex flex-col gap-4">
       <h1 className="text-2xl">Starting demo…</h1>
-      <Loader2 className="animate-spin" />
+      <Loader2 className="animate-spin motion-reduce:animate-none" />
     </div>
   );
 }

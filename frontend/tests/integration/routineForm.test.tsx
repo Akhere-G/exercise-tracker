@@ -387,7 +387,7 @@ describe("exercise picker", () => {
       "zzz",
     );
     expect(
-      await within(picker).findByText("No exercises found."),
+      await within(picker).findByText("No exercises found"),
     ).toBeInTheDocument();
 
     vi.mocked(getAllExercises).mockRejectedValue(new Error("offline"));
@@ -396,7 +396,10 @@ describe("exercise picker", () => {
       "z",
     );
     expect(
-      await within(picker).findByText("Failed to load exercises."),
+      await within(picker).findByText("Could not load exercises"),
+    ).toBeInTheDocument();
+    expect(
+      within(picker).getByRole("button", { name: "Try again" }),
     ).toBeInTheDocument();
   });
 });

@@ -1,3 +1,5 @@
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
 import { getPrograms } from "@/src/features/programs/queries";
 import ProgramCard from "@/src/features/programs/components/ProgramCard";
 
@@ -13,14 +15,17 @@ export default async function ProgramsPage() {
           Pick a proven plan and add it to your routines in one step.
         </p>
       </div>
-      {!response.success && (
-        <p className="text-destructive">{response.error}</p>
+      {!response.success ? (
+        <ErrorState title="Could not load programs" />
+      ) : programs.length === 0 ? (
+        <EmptyState title="No programs available" />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {programs.map((program) => (
+            <ProgramCard key={program.slug} program={program} />
+          ))}
+        </div>
       )}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {programs.map((program) => (
-          <ProgramCard key={program.slug} program={program} />
-        ))}
-      </div>
     </div>
   );
 }

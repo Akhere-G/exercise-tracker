@@ -1,6 +1,10 @@
 "use client";
 
 import { use } from "react";
+import Link from "next/link";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
+import { Button } from "@/src/components/ui/button";
 import { ActionResponse } from "@/src/lib/apiTypes";
 import { Suspense } from "react";
 import { Granularity, PeriodComparison, Stats, StatsRange } from "../types";
@@ -25,11 +29,7 @@ export default function StatsView({
   const response = use(statsPromise);
 
   if (!response.success) {
-    return (
-      <div className="w-full bg-destructive/10 text-destructive border-dashed border-2 border-destructive p-4 mt-4 rounded text-center">
-        <p>Sorry could not load stats</p>
-      </div>
-    );
+    return <ErrorState title="Could not load stats" />;
   }
 
   const { overview, trends, muscles, topExercises, personalRecords } =
@@ -38,9 +38,17 @@ export default function StatsView({
   if (overview.workoutCount === 0) {
     return (
       <div className="mt-4 flex flex-col gap-8">
-        <div className="px-4 py-14 w-full text-center border-2 border-muted rounded-md text-secondary-foreground text-2xl">
-          <p>No workouts in this period</p>
-        </div>
+        <EmptyState
+          title="No workouts in this period"
+          description="Finish a workout to see your stats here."
+          action={
+            range !== "all" && (
+              <Button asChild variant="outline">
+                <Link href="/stats?tab=overview&range=all">Show all time</Link>
+              </Button>
+            )
+          }
+        />
         <PersonalRecords records={personalRecords} />
       </div>
     );

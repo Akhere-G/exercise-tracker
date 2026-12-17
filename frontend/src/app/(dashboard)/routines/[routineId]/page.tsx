@@ -8,6 +8,7 @@ import {
 } from "@/src/components/ui/tabs";
 import Link from "next/link";
 import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
 import PageHeader from "@/src/components/PageHeader";
 import { Button } from "@/src/components/ui/button";
 import StartRoutineButton from "../components/StartRoutineButton";
@@ -35,6 +36,16 @@ export default async function RoutineData({
 
   const tabClasses = `data-[state=active]:text-primary data-[state=active]:border-primary hover:text-primary!  bg-transparent! border-0 border-b-2 rounded-none
     transition-colors duration-500`;
+  const loadFailed = [routineReponse, statsResponse].some(
+    (r) => !r.success && r.status !== 404,
+  );
+  if (loadFailed) {
+    return (
+      <div className="page">
+        <ErrorState title="Could not load this routine" />
+      </div>
+    );
+  }
   if (!routine || !stats) {
     return (
       <div className="page">

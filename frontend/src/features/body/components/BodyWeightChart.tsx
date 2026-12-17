@@ -1,6 +1,6 @@
 "use client";
 import { Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
-import { Card, CardContent } from "@/src/components/card";
+import EmptyState from "@/src/components/EmptyState";
 import { useWeightUnit } from "@/src/features/profile/components/ProfileProvider";
 import { toDisplayWeight } from "@/src/lib/units";
 import { summariseSeries } from "@/src/lib/chartSummary";
@@ -24,13 +24,10 @@ export default function BodyWeightChart({
 
   if (data.length < 2) {
     return (
-      <Card>
-        <CardContent>
-          <p className="p-4 text-center">
-            Log at least two weigh-ins to see your trend.
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState
+        title="Not enough weigh-ins yet"
+        description="Log at least two weigh-ins to see your trend."
+      />
     );
   }
 

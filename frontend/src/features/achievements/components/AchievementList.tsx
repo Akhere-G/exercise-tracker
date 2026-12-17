@@ -13,6 +13,10 @@ import {
 import AchievementCard from "./AchievementCard";
 import { cn } from "@/src/lib/componentUtils";
 import { PR_TYPES } from "../../exercises/types";
+import Link from "next/link";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
+import { Button } from "@/src/components/ui/button";
 
 interface AchievementListProps {
   achievementsPromise: Promise<ActionResponse<UserAchievement[]>>;
@@ -55,11 +59,7 @@ export default function AchievementList({
   }, [trackUnlocks, response]);
 
   if (!response.success) {
-    return (
-      <div className="w-full bg-destructive/10 text-destructive border-dashed border-2 border-destructive p-4 mt-4 rounded text-center">
-        <p>Sorry could not load achievements</p>
-      </div>
-    );
+    return <ErrorState title="Could not load achievements" />;
   }
   // From "All", a type narrows the list to that type; further types add to it,
   // and removing the last one goes back to "All".
@@ -94,14 +94,21 @@ export default function AchievementList({
 
   if (response.data.length === 0) {
     return (
-      <div className="mt-8 text-center">
-        <p className="font-medium">{emptyTitle ?? "No achievements yet"}</p>
-        {!emptyTitle && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Finish a workout to set your first personal record.
-          </p>
-        )}
-      </div>
+      <EmptyState
+        title={emptyTitle ?? "No achievements yet"}
+        description={
+          emptyTitle
+            ? undefined
+            : "Finish a workout to set your first personal record."
+        }
+        action={
+          emptyTitle ? undefined : (
+            <Button asChild variant="outline">
+              <Link href="/routines">Go to routines</Link>
+            </Button>
+          )
+        }
+      />
     );
   }
 
@@ -127,12 +134,13 @@ export default function AchievementList({
           : a.achievement.type === type,
     ).length;
 
-  const chipClass = (selected: boolean) =>
+  // Same segmented look as the other toggles, with a faint tint per type.
+  const chipClass = (selected: boolean, tint: string, tintOn: string) =>
     cn(
-      "min-h-10 rounded-lg border-l-4 px-3 text-sm font-medium transition-colors",
+      "min-h-9 rounded-md px-3 text-sm transition-colors",
       selected
-        ? "bg-secondary text-foreground"
-        : "text-muted-foreground hover:text-foreground",
+        ? cn(tintOn, "font-medium text-foreground")
+        : cn(tint, "text-muted-foreground hover:text-foreground"),
     );
 
   return (
@@ -140,12 +148,16 @@ export default function AchievementList({
       <div
         role="group"
         aria-label="Filter achievements"
-        className="flex flex-wrap gap-1"
+        className="flex flex-wrap gap-1 rounded-lg bg-card p-1"
       >
         <button
           type="button"
           aria-pressed={allFiltersSelected}
-          className={cn(chipClass(allFiltersSelected), "border-l-foreground")}
+          className={chipClass(
+            allFiltersSelected,
+            "bg-secondary/40",
+            "bg-secondary",
+          )}
           onClick={() =>
             setSelectedFilters((prev) =>
               Object.fromEntries(Object.entries(prev).map(([k]) => [k, true])),
@@ -165,9 +177,10 @@ export default function AchievementList({
               <button
                 type="button"
                 aria-pressed={isSelected}
-                className={cn(
-                  chipClass(isSelected),
-                  ACCENTS[type as keyof typeof ACCENTS].border,
+                className={chipClass(
+                  isSelected,
+                  ACCENTS[type as keyof typeof ACCENTS].chip,
+                  ACCENTS[type as keyof typeof ACCENTS].chipOn,
                 )}
                 key={type}
                 onClick={() => toggleFilter(type)}

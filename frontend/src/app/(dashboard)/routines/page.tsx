@@ -35,10 +35,7 @@ export default async function Routines() {
         <GoalsCard goals={goalsResponse.data} unit={unit} />
       )}
       {!response.success ? (
-        <ErrorState
-          title="Could not load your routines"
-          description={response.error}
-        />
+        <ErrorState title="Could not load your routines" />
       ) : routines.length === 0 ? (
         <EmptyState
           title="No routines yet"

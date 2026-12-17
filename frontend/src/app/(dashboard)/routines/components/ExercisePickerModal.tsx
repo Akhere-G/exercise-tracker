@@ -6,6 +6,9 @@ import { getAllExercises } from "@/src/features/exercises/actions";
 import { track } from "@/src/features/analytics/utils";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
+import { LoadingRegion, Skeleton } from "@/src/components/ui/skeleton";
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
 import {
   Select,
   SelectContent,
@@ -17,11 +20,7 @@ import {
   equipmentOptions,
   muscleGroupOptions,
 } from "@/src/features/exercises/constants";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
-} from "@/src/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "@/src/components/ui/drawer";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { getImageUrl } from "@/src/features/exercises/utils";
@@ -37,6 +36,9 @@ interface ExercisePickerModalProps {
   submitBtnText?: string;
   defaultMuscle?: string;
 }
+
+/** Placeholder rows shown while the first page of exercises loads. */
+const EXERCISE_SKELETON_ROWS = 6;
 
 export function ExercisePickerModal({
   isOpen,
@@ -68,6 +70,9 @@ export function ExercisePickerModal({
     () => new Set(addedExercises.map((e) => e.id)),
     [addedExercises],
   );
+
+  // Bumped by "Try again" so the load runs again with the same search.
+  const [attempt, setAttempt] = useState(0);
 
   const resetList = useCallback(() => {
     setExercises([]);
@@ -126,7 +131,7 @@ export function ExercisePickerModal({
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [isOpen, query, equipment, muscle, page]);
+  }, [isOpen, query, equipment, muscle, page, attempt]);
 
   const canLoadMore = hasMore && !loading && !error && exercises.length > 0;
 
@@ -187,10 +192,7 @@ export function ExercisePickerModal({
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DrawerContent
-        className="border-secondary"
-        aria-describedby={undefined}
-      >
+      <DrawerContent className="border-secondary" aria-describedby={undefined}>
         <div className="flex items-baseline justify-between gap-4 p-4">
           <DrawerTitle className="text-xl">{title}</DrawerTitle>
           <button
@@ -246,11 +248,29 @@ export function ExercisePickerModal({
           className="p-4 overflow-y-auto flex flex-col gap-2 h-[60vh]"
         >
           {error ? (
-            <p className="text-sm text-destructive text-center py-4">{error}</p>
+            <ErrorState
+              title="Could not load exercises"
+              onRetry={() => {
+                resetList();
+                setAttempt((count) => count + 1);
+              }}
+            />
           ) : exercises.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center my-auto">
-              {loading ? "Loading exercises..." : "No exercises found."}
-            </p>
+            loading ? (
+              <LoadingRegion
+                label="Loading exercises"
+                className="flex flex-col gap-2"
+              >
+                {Array.from({ length: EXERCISE_SKELETON_ROWS }, (_, i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                ))}
+              </LoadingRegion>
+            ) : (
+              <EmptyState
+                title="No exercises found"
+                description="Try a different search or filter."
+              />
+            )
           ) : (
             exercises.map((exercise) => {
               const isSelected =

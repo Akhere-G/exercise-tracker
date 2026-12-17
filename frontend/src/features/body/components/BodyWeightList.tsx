@@ -1,6 +1,7 @@
 "use client";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import EmptyState from "@/src/components/EmptyState";
 import { Button } from "@/src/components/ui/button";
 import { WeightText } from "@/src/features/profile/components/Weight";
 import { deleteBodyWeight, saveBodyWeight } from "../actions";
@@ -24,7 +25,7 @@ export default function BodyWeightList({ weights }: { weights: BodyWeight[] }) {
   };
 
   if (weights.length === 0) {
-    return <p className="text-muted-foreground">No weigh-ins yet.</p>;
+    return <EmptyState title="No weigh-ins yet" />;
   }
 
   return (

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Legend, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
 import { X } from "lucide-react";
+import EmptyState from "@/src/components/EmptyState";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { getAllExercises } from "@/src/features/exercises/actions";
@@ -164,11 +165,13 @@ export default function ExerciseCompare({
       </div>
 
       {data.length === 0 ? (
-        <p className="rounded-lg bg-muted p-4 text-center">
-          {series.length === 0
-            ? "Pick up to three exercises to compare."
-            : "No sets logged for these exercises in this period."}
-        </p>
+        <EmptyState
+          title={
+            series.length === 0
+              ? "Pick up to three exercises to compare."
+              : "No sets logged for these exercises in this period."
+          }
+        />
       ) : (
         <figure className="m-0">
           <figcaption className="sr-only">{chartSummary}</figcaption>

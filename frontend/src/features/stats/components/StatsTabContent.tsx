@@ -1,3 +1,4 @@
+import ErrorState from "@/src/components/ErrorState";
 import { getStats } from "../queries";
 import {
   getConsistency,
@@ -15,12 +16,6 @@ import PeriodCompare from "./PeriodCompare";
 import RecoveryView from "./RecoveryView";
 import StatsView from "./StatsView";
 import StrengthStandardsView from "./StrengthStandardsView";
-
-const Failed = ({ what }: { what: string }) => (
-  <div className="w-full bg-destructive/10 text-destructive border-dashed border-2 border-destructive p-4 mt-4 rounded text-center">
-    <p>Sorry could not load {what}</p>
-  </div>
-);
 
 export default async function StatsTabContent({
   tab,
@@ -44,12 +39,12 @@ export default async function StatsTabContent({
           {volume.success ? (
             <MuscleVolumeView volume={volume.data} />
           ) : (
-            <Failed what="muscle volume" />
+            <ErrorState title="Could not load muscle volume" />
           )}
           {recovery.success ? (
             <RecoveryView recovery={recovery.data} />
           ) : (
-            <Failed what="recovery" />
+            <ErrorState title="Could not load recovery" />
           )}
         </div>
       );
@@ -61,7 +56,7 @@ export default async function StatsTabContent({
           {standards.success ? (
             <StrengthStandardsView standards={standards.data} />
           ) : (
-            <Failed what="strength levels" />
+            <ErrorState title="Could not load strength levels" />
           )}
         </div>
       );
@@ -73,7 +68,7 @@ export default async function StatsTabContent({
           {consistency.success ? (
             <ConsistencyView data={consistency.data} />
           ) : (
-            <Failed what="consistency" />
+            <ErrorState title="Could not load consistency" />
           )}
         </div>
       );
@@ -91,7 +86,7 @@ export default async function StatsTabContent({
           {series.success ? (
             <ExerciseCompare series={series.data} range={range} />
           ) : (
-            <Failed what="the exercise comparison" />
+            <ErrorState title="Could not load the exercise comparison" />
           )}
           {comparison === null ? (
             <p className="text-sm text-muted-foreground">
@@ -100,7 +95,7 @@ export default async function StatsTabContent({
           ) : comparison.success ? (
             <PeriodCompare comparison={comparison.data} label={label} />
           ) : (
-            <Failed what="the period comparison" />
+            <ErrorState title="Could not load the period comparison" />
           )}
         </div>
       );

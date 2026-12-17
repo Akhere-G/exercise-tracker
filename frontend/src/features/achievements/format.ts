@@ -1,5 +1,9 @@
 import { formatWeight, WeightUnit } from "@/src/lib/units";
-import { achievementFreqTypes, achievementTypes, AchievementTypes } from "./types";
+import {
+  achievementFreqTypes,
+  achievementTypes,
+  AchievementTypes,
+} from "./types";
 
 function formatNumber(value: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);

@@ -119,6 +119,6 @@ describe("weigh-in history", () => {
 
   it("has an empty state", () => {
     renderWithProviders(<BodyWeightList weights={[]} />);
-    expect(screen.getByText("No weigh-ins yet.")).toBeInTheDocument();
+    expect(screen.getByText("No weigh-ins yet")).toBeInTheDocument();
   });
 });

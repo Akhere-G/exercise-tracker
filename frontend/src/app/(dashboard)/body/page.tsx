@@ -1,3 +1,5 @@
+import EmptyState from "@/src/components/EmptyState";
+import ErrorState from "@/src/components/ErrorState";
 import PageHeader from "@/src/components/PageHeader";
 import ProgressNav from "@/src/components/ProgressNav";
 import { getBodyWeights } from "@/src/features/body/queries";
@@ -15,12 +17,20 @@ export default async function BodyPage() {
         <PageHeader title="Progress" />
         <ProgressNav />
       </div>
-      {!response.success && (
-        <p className="text-destructive">{response.error}</p>
-      )}
       <BodyWeightForm />
-      <BodyWeightChart weights={weights} />
-      <BodyWeightList weights={weights} />
+      {!response.success ? (
+        <ErrorState title="Could not load your weigh-ins" />
+      ) : weights.length === 0 ? (
+        <EmptyState
+          title="No weigh-ins yet"
+          description="Log your first weigh-in above to start your trend."
+        />
+      ) : (
+        <>
+          <BodyWeightChart weights={weights} />
+          <BodyWeightList weights={weights} />
+        </>
+      )}
     </div>
   );
 }

@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Workout } from "@/src/features/workout/types";
 import { getWorkoutsInRange } from "@/src/features/workout/actions";
-import { toast } from "sonner";
+import ErrorState from "@/src/components/ErrorState";
+import { LoadingRegion } from "@/src/components/ui/skeleton";
 import MonthWorkoutList from "./MonthWorkoutList";
+import { MonthListSkeleton } from "../workouts/components/WorkoutsSkeleton";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +21,9 @@ export default function WorkoutsCalendar() {
     month: string;
     workouts: Workout[];
   } | null>(null);
+
+  const [failedMonth, setFailedMonth] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -43,7 +48,7 @@ export default function WorkoutsCalendar() {
         if (response.success) {
           setLoaded({ month: monthKey, workouts: response.data });
         } else {
-          toast.error(response.error);
+          setFailedMonth(monthKey);
         }
       },
     );
@@ -51,7 +56,13 @@ export default function WorkoutsCalendar() {
     return () => {
       ignore = true;
     };
-  }, [monthKey, daysInMonth]);
+    // attempt re-runs the load when the user taps "Try again".
+  }, [monthKey, daysInMonth, attempt]);
+
+  const retryLoad = () => {
+    setFailedMonth(null);
+    setAttempt((count) => count + 1);
+  };
 
   const workouts = loaded?.month === monthKey ? loaded.workouts : [];
 
@@ -175,12 +186,21 @@ export default function WorkoutsCalendar() {
         </div>
       </div>
 
-      {loaded?.month === monthKey && (
-        <section className="page pb-4">
-          <h2 className="mb-2 text-base">Workouts this month</h2>
+      <section className="page pb-4">
+        <h2 className="mb-2 text-base">Workouts this month</h2>
+        {failedMonth === monthKey ? (
+          <ErrorState
+            title="Could not load this month's workouts"
+            onRetry={retryLoad}
+          />
+        ) : loaded?.month === monthKey ? (
           <MonthWorkoutList workouts={workouts} />
-        </section>
-      )}
+        ) : (
+          <LoadingRegion label="Loading workouts">
+            <MonthListSkeleton rows={3} />
+          </LoadingRegion>
+        )}
+      </section>
     </div>
   );
 }
