@@ -238,7 +238,7 @@ def _workout_query():
             .selectinload(Exercise.muscles)
             .selectinload(ExerciseMuscle.muscle)
         )
-        .join(Routine, Workout.routine_id == Routine.id)
+        .outerjoin(Routine, Workout.routine_id == Routine.id)
     )
 
 
