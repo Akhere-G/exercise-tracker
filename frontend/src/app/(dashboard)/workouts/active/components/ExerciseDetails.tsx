@@ -172,6 +172,7 @@ export default function ExerciseDetails({
                 <DropdownMenuTrigger
                   aria-label="Exercise options"
                   className="flex size-10 items-center justify-center rounded-lg hover:bg-muted"
+                  data-testid="menu-button"
                 >
                   <MoreVertical size={18} />
                 </DropdownMenuTrigger>

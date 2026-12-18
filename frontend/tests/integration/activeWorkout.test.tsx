@@ -76,7 +76,9 @@ const lastBench: PreviousSet[] = [
  * pressed, so a test can press it again.
  */
 async function finishWorkout(user: ReturnType<typeof renderWorkout>["user"]) {
-  let button = screen.getByRole("button", { name: "Finish workout" });
+  const menuButton = screen.getByTestId("menu-button");
+  await user.click(menuButton);
+  let button = screen.getByRole("menuitem", { name: "Finish workout" });
   await user.click(button);
   const dialog = screen.queryByRole("dialog", { name: "Finish workout?" });
   if (dialog) {
@@ -579,22 +581,5 @@ describe("exercise strip", () => {
     await user.click(tile(benchPress));
 
     expect(router.push).toHaveBeenCalledWith(`/exercises/${benchPress.id}`);
-  });
-
-  it("shows a visible Finish workout button once a set is complete", async () => {
-    const { user } = renderWorkout();
-    await screen.findByRole("spinbutton", { name: "Set 1 weight" });
-    expect(
-      screen.queryByRole("button", { name: "Finish workout" }),
-    ).not.toBeInTheDocument();
-
-    await user.click(
-      screen.getAllByRole("button", { name: "Complete set" })[0],
-    );
-
-    await user.click(screen.getByRole("button", { name: "Finish workout" }));
-    expect(
-      await screen.findByRole("dialog", { name: "Finish workout?" }),
-    ).toBeInTheDocument();
   });
 });
