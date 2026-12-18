@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import Exercise, ExerciseMuscle, Workout, WorkoutSet
+from app.models import Exercise, ExerciseMuscle, Routine, Workout, WorkoutSet
 from app.schemas.workout import MAX_NEW_WORKOUT_SECS, WorkoutCreate, WorkoutUpdate
 from app.services import achievement as achievement_service
 from app.services import milestones as milestones_service
@@ -28,7 +28,14 @@ def get_workouts(
         stmt = stmt.where(
             Workout.completed_at < datetime.combine(end + timedelta(days=1), time.min)
         )
-    return db.execute(stmt).scalars().all()
+    rows = db.execute(stmt).all()
+
+    workouts = []
+    for workout, routine_name in rows:
+        workout.routine_name = routine_name
+        workouts.append(workout)
+
+    return workouts
 
 
 def get_workout(db: Session, user_id: int, workout_id: int):
@@ -36,7 +43,13 @@ def get_workout(db: Session, user_id: int, workout_id: int):
         Workout.user_id == user_id,
         Workout.id == workout_id,
     )
-    return db.execute(stmt).scalar_one_or_none()
+    row = db.execute(stmt).one_or_none()
+    if not row:
+        return None
+
+    workout, routine_name = row
+    workout.routine_name = routine_name
+    return workout
 
 
 def get_previous_workouts(db: Session, user_id: int, exercise_id: int):
@@ -217,11 +230,15 @@ def delete_workout(db: Session, user_id: int, workout_id: int):
 
 
 def _workout_query():
-    return select(Workout).options(
-        selectinload(Workout.sets)
-        .selectinload(WorkoutSet.exercise)
-        .selectinload(Exercise.muscles)
-        .selectinload(ExerciseMuscle.muscle)
+    return (
+        select(Workout, Routine.name.label("routine_name"))
+        .options(
+            selectinload(Workout.sets)
+            .selectinload(WorkoutSet.exercise)
+            .selectinload(Exercise.muscles)
+            .selectinload(ExerciseMuscle.muscle)
+        )
+        .join(Routine, Workout.routine_id == Routine.id)
     )
 
 

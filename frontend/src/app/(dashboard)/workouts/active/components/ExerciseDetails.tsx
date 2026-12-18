@@ -15,7 +15,6 @@ import {
   getActiveSupersetGroup,
   getDefaultSets,
   isExerciseCompleted,
-  isWorkoutCompleted,
   linkWithNext,
   unlinkSuperset,
 } from "@/src/features/workout/utils";
@@ -169,16 +168,6 @@ export default function ExerciseDetails({
               <ProgressionChip exercise={currentExercise} />
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {/* Once every set is done the large button at the bottom takes over. */}
-              {canComplete && !isWorkoutCompleted(exercises) && (
-                <Button
-                  size="sm"
-                  disabled={isCompleting}
-                  onClick={() => setFinishModalOpen(true)}
-                >
-                  Finish workout
-                </Button>
-              )}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Exercise options"
