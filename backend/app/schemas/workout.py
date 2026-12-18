@@ -79,6 +79,7 @@ class WorkoutBase(BaseModel):
     routine_id: int | None = None
     completed_at: UtcDatetime
     duration: int
+    routine_name: str | None = None
 
 
 class WorkoutCreate(WorkoutBase):

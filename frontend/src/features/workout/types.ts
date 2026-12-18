@@ -37,6 +37,7 @@ export interface Workout {
   duration: number;
   durationCapped?: boolean;
   sets: WorkoutSet[];
+  routineName?: string | null;
 }
 
 export interface WorkoutStats {

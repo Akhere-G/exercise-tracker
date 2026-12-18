@@ -1,7 +1,12 @@
 from sqlalchemy import func, select
 
 from app.models import Workout
-from tests.helpers import REPS_WEIGHT_EXERCISE_ID, set_payload, workout_payload
+from tests.helpers import (
+    REPS_WEIGHT_EXERCISE_ID,
+    routine_payload,
+    set_payload,
+    workout_payload,
+)
 
 
 def test_creating_a_workout_with_an_unknown_exercise_is_a_422(client, db, auth_headers):
@@ -151,3 +156,34 @@ def test_a_required_field_cannot_be_nulled_by_an_update(client, auth_headers):
     for field in ("completedAt", "duration"):
         response = client.patch(url, json={field: None}, headers=auth_headers)
         assert response.status_code == 422, field
+
+
+def test_a_workout_from_a_routine_returns_the_routine_name(client, auth_headers):
+    routine = client.post(
+        "/api/routines",
+        json=routine_payload(name="Push Day"),
+        headers=auth_headers,
+    ).json()
+    created = client.post(
+        "/api/workouts",
+        json=workout_payload(routineId=routine["id"]),
+        headers=auth_headers,
+    ).json()
+
+    detail = client.get(f"/api/workouts/{created['id']}", headers=auth_headers).json()
+    listed = client.get("/api/workouts", headers=auth_headers).json()
+
+    assert detail["routineName"] == "Push Day"
+    assert [w["routineName"] for w in listed] == ["Push Day"]
+
+
+def test_a_workout_without_a_routine_has_no_routine_name(client, auth_headers):
+    created = client.post(
+        "/api/workouts", json=workout_payload(), headers=auth_headers
+    ).json()
+
+    detail = client.get(f"/api/workouts/{created['id']}", headers=auth_headers).json()
+    listed = client.get("/api/workouts", headers=auth_headers).json()
+
+    assert detail["routineName"] is None
+    assert [w["routineName"] for w in listed] == [None]
