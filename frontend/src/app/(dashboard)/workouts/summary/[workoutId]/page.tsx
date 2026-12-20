@@ -65,6 +65,8 @@ export default async function WorkoutSummary({
     );
   }
   const workout = response.data;
+
+  console.log({ workout });
   const achievementsPromise = getUserAchievementsForWorkout(workout.id);
   const routineResponse = workout.routineId
     ? await getRoutineById(workout.routineId)
@@ -128,11 +130,17 @@ export default async function WorkoutSummary({
   };
 
   const completedDate = new Date(workout.completedAt).toDateString();
+  const title = first ? "Workout complete" : completedDate;
   return (
     <div className="flex justify-center w-full">
       <div className="page">
         <PageHeader
-          title={first ? "Workout complete" : completedDate}
+          title={
+            <span className="flex flex-wrap gap-2 justify-between w-full">
+              <span>{title}</span>
+              <span className="flex-1 min-w-max">{routineName}</span>
+            </span>
+          }
           actions={
             <div className="flex flex-wrap gap-2">
               <ShareWorkoutButton data={shareData} />
