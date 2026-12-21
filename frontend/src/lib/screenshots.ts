@@ -1,7 +1,7 @@
 export const SCREENSHOTS = [
   {
     src: "/screenshots/gains-workout.png",
-    alt: "A live workout showing four sets of lever chest press with a suggested next weight and reps.",
+    alt: "A live workout showing three sets of assisted chest dips with a suggested next weight and reps.",
     caption: "The live workout suggests the next weight and reps for each exercise.",
   },
   {
