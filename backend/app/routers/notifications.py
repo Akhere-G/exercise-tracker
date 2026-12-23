@@ -1,13 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..limiter import limiter
 from ..models import User
 from ..schemas.notification import NotificationBase as Notification
-from ..schemas.notification import SubscriptionCreate
+from ..schemas.notification import (
+    RestAlertDeliver,
+    RestAlertSchedule,
+    SubscriptionCreate,
+)
 from ..services import notification as notification_service
+from ..services import rest_alert as rest_alert_service
+from ..services import task_queue
 from ..services import user as user_service
 
 router = APIRouter(prefix="/api/notifications", tags=["Notifications"])
@@ -58,3 +65,57 @@ def save_subscription_route(
     )
 
     return {"status": "ok"}
+
+
+def _refuse_demo_user(user: User) -> None:
+    if user.is_demo:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Notifications are disabled in demo mode.",
+        )
+
+
+@router.put("/rest-alert")
+@limiter.limit("60/minute")
+def schedule_rest_alert_route(
+    request: Request,
+    body: RestAlertSchedule,
+    user: Annotated[User, Depends(user_service.get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    _refuse_demo_user(user)
+    scheduled = rest_alert_service.schedule(
+        db=db,
+        user_id=user.id,
+        endpoint=body.endpoint,
+        remaining_secs=body.remaining_secs,
+        rest_secs=body.rest_secs,
+    )
+    return {"scheduled": scheduled}
+
+
+@router.delete("/rest-alert", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("60/minute")
+def cancel_rest_alert_route(
+    request: Request,
+    user: Annotated[User, Depends(user_service.get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    rest_alert_service.cancel(db, user.id)
+
+
+@router.post("/rest-alert/deliver")
+def deliver_rest_alert_route(
+    body: RestAlertDeliver,
+    db: Annotated[Session, Depends(get_db)],
+    authorization: Annotated[str | None, Header()] = None,
+):
+    """Called by Cloud Tasks, not by a user: it proves who it is with a Google token."""
+    if not task_queue.is_request_from_cloud_tasks(authorization):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not a call from the task queue.",
+        )
+    # Always answer 200: a retry minutes later would buzz a phone for a rest that
+    # ended long ago.
+    return {"sent": rest_alert_service.deliver(db, body.token)}

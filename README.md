@@ -210,6 +210,9 @@ Backend variables, read from the environment or `backend/.env`:
 | `TRUSTED_PROXY_COUNT` | no | Turns on per-IP rate limiting for the auth routes. Set it to the number of proxies in front of the API |
 | `REDIS_URL` | no | Shared rate-limit storage across instances, in-memory otherwise |
 | `VAPID_PRIVATE_KEY` | no | Needed to send push reminders |
+| `CLOUD_TASKS_QUEUE` | no | Full queue path (`projects/<id>/locations/<region>/queues/<name>`). With the next two, turns on rest-timer pushes |
+| `CLOUD_TASKS_SERVICE_ACCOUNT` | no | Service account the queued task signs its call to the API with |
+| `BACKEND_PUBLIC_URL` | no | Public URL of this API, no trailing slash |
 | `GEMINI_API_KEY` | no | AI routine builder, primary provider |
 | `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash` |
 | `GROQ_API_KEY` | no | AI routine builder, fallback provider |

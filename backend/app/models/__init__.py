@@ -3,7 +3,7 @@ from .body import BodyWeight
 from .exercise import Exercise
 from .exercise_muscle import ExerciseMuscle
 from .muscle import Muscle
-from .notifications import Notification, NotificationSubscription
+from .notifications import Notification, NotificationSubscription, RestAlert
 from .profile import UserExerciseSetting, UserProfile
 from .routine import Routine, RoutineItem
 from .user import User
@@ -17,6 +17,7 @@ __all__ = [
     "Muscle",
     "Notification",
     "NotificationSubscription",
+    "RestAlert",
     "Routine",
     "RoutineItem",
     "User",

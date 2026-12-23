@@ -4,6 +4,10 @@ from pydantic import Field, field_validator
 
 from .base import BaseModel
 
+# Longest rest a client may ask to be told about (one hour); the service
+# enforces the same limit.
+MAX_REST_SECS = 3600
+
 # Browsers hand out push endpoints on their vendor's push service. The server
 # POSTs to whatever endpoint is stored, so anything else is refused rather than
 # letting a user point it at an internal address.
@@ -57,3 +61,14 @@ class SubscriptionCreate(BaseModel):
         if not is_push_service_url(endpoint):
             raise ValueError("Endpoint must be an https URL on a browser push service.")
         return endpoint
+
+
+class RestAlertSchedule(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=MAX_ENDPOINT_LENGTH)
+    # Seconds until this rest ends, and the full length it was started with.
+    remaining_secs: int = Field(ge=0, le=MAX_REST_SECS)
+    rest_secs: int = Field(ge=1, le=MAX_REST_SECS)
+
+
+class RestAlertDeliver(BaseModel):
+    token: str = Field(min_length=1, max_length=64)

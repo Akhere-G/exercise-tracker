@@ -1,15 +1,13 @@
-import json
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
 
-from pywebpush import WebPushException, webpush
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.database import SessionLocal
 from app.models import Notification, NotificationSubscription, Routine, User
+from app.services import push
 
 logger = logging.getLogger(__name__)
 
@@ -18,9 +16,6 @@ REMINDER_LEAD = timedelta(hours=1)
 # A routine is weekly, so one reminder per routine within this period is enough.
 # It also stops an hourly job and a manual re-run from sending the same one twice.
 REMINDER_COOLDOWN = timedelta(hours=12)
-
-# Push services answer 404 or 410 when a subscription has been revoked.
-GONE_STATUS_CODES = (404, 410)
 
 START_OF_DAY = time.min.replace(tzinfo=UTC)
 END_OF_DAY = time.max.replace(tzinfo=UTC)
@@ -46,15 +41,6 @@ def find_reminder_windows(now: datetime) -> list[ReminderWindow]:
     ]
 
 
-def build_vapid_claims() -> dict[str, str] | None:
-    if not settings.vapid_private_key or not settings.vapid_contact:
-        return None
-    contact = settings.vapid_contact
-    if contact.startswith(("mailto:", "https://")):
-        return {"sub": contact}
-    return {"sub": f"mailto:{contact}"}
-
-
 def send_push_to_user_subscriptions(
     db: Session,
     user_id: int,
@@ -62,8 +48,7 @@ def send_push_to_user_subscriptions(
     message: str,
 ) -> int:
     """Push a reminder to every device the user subscribed. Returns how many got it."""
-    vapid_claims = build_vapid_claims()
-    if vapid_claims is None:
+    if push.build_vapid_claims() is None:
         logger.warning("VAPID_PRIVATE_KEY or VAPID_CONTACT is not set; not sending.")
         return 0
 
@@ -77,30 +62,11 @@ def send_push_to_user_subscriptions(
     db.add(Notification(user_id=user_id, title=title, message=message))
     db.commit()
 
-    payload = json.dumps({"title": title, "message": message})
+    payload = {"title": title, "message": message}
     delivered = 0
     for subscription in subscriptions:
-        try:
-            webpush(
-                subscription_info={
-                    "endpoint": subscription.endpoint,
-                    "keys": {"p256dh": subscription.p256dh, "auth": subscription.auth},
-                },
-                data=payload,
-                vapid_private_key=settings.vapid_private_key,
-                vapid_claims=vapid_claims,
-            )
+        if push.send_push(db, subscription, payload):
             delivered += 1
-        except WebPushException as error:
-            logger.warning(
-                "Could not push to subscription %s: %s", subscription.id, error
-            )
-            if (
-                error.response is not None
-                and error.response.status_code in GONE_STATUS_CODES
-            ):
-                db.delete(subscription)
-                db.commit()
     return delivered
 
 

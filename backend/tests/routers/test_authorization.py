@@ -10,6 +10,10 @@ PUBLIC_ROUTES = {
     ("POST", "/api/auth/demo"),
 }
 
+# Called by Cloud Tasks with a Google-signed token, never by a user. It has its own
+# check, covered in test_notifications.py.
+TASK_QUEUE_ROUTES = {("POST", "/api/notifications/rest-alert/deliver")}
+
 
 def _api_routes(client):
     routes = []
@@ -26,7 +30,9 @@ def test_every_route_requires_login_unless_it_is_public(client):
     unprotected = []
     checked = 0
     for method, path in _api_routes(client):
-        if (method, path) in PUBLIC_ROUTES or not path.startswith("/api"):
+        if (method, path) in PUBLIC_ROUTES | TASK_QUEUE_ROUTES or not path.startswith(
+            "/api"
+        ):
             continue
         checked += 1
         response = client.request(method, path.format_map(_AnyInt()))

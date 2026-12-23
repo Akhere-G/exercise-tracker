@@ -44,3 +44,74 @@ def test_an_endpoint_that_is_not_a_push_service_is_refused(
     )
 
     assert response.status_code == 422
+
+
+REST_ALERT = {
+    "endpoint": "https://fcm.googleapis.com/fcm/send/abc",
+    "remainingSecs": 60,
+    "restSecs": 90,
+}
+
+
+def test_a_rest_alert_is_not_scheduled_when_the_queue_is_not_configured(
+    client, auth_headers
+):
+    response = client.put(
+        "/api/notifications/rest-alert", json=REST_ALERT, headers=auth_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"scheduled": False}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"remainingSecs": -1}, {"remainingSecs": 3601}, {"restSecs": 0}],
+)
+def test_a_rest_alert_with_out_of_range_times_is_refused(client, auth_headers, change):
+    response = client.put(
+        "/api/notifications/rest-alert",
+        json={**REST_ALERT, **change},
+        headers=auth_headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_a_rest_alert_can_be_cancelled(client, auth_headers):
+    response = client.delete("/api/notifications/rest-alert", headers=auth_headers)
+
+    assert response.status_code == 204
+
+
+def test_the_demo_user_cannot_schedule_a_rest_alert(client, db, auth_headers, user):
+    user.is_demo = True
+    db.commit()
+
+    response = client.put(
+        "/api/notifications/rest-alert", json=REST_ALERT, headers=auth_headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_the_deliver_route_refuses_a_caller_without_a_google_token(client):
+    response = client.post("/api/notifications/rest-alert/deliver", json={"token": "x"})
+
+    assert response.status_code == 401
+
+
+def test_the_deliver_route_sends_for_a_verified_caller(client, monkeypatch):
+    from app.services import rest_alert, task_queue
+
+    monkeypatch.setattr(task_queue, "is_request_from_cloud_tasks", lambda header: True)
+    monkeypatch.setattr(rest_alert, "deliver", lambda db, token: token == "good")
+
+    response = client.post(
+        "/api/notifications/rest-alert/deliver",
+        json={"token": "good"},
+        headers={"Authorization": "Bearer t"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"sent": True}

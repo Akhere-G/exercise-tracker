@@ -237,6 +237,7 @@ npm start
 * `FRONTEND_ORIGIN`
 * `DB_CA_CERT_PATH` (PostgreSQL)
 * `DEMO_MODE_ENABLED` (`true` enables `POST /api/auth/demo`; default off)
+* `CLOUD_TASKS_QUEUE`, `CLOUD_TASKS_SERVICE_ACCOUNT`, `BACKEND_PUBLIC_URL` (rest-timer pushes; all three or the feature is off)
 * `GEMINI_API_KEY`, `GEMINI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL` (AI features; optional)
 
 ### Frontend
