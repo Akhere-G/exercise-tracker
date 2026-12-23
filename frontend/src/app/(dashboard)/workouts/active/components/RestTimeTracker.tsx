@@ -1,13 +1,27 @@
 "use client";
 import { Button } from "@/src/components/ui/button";
 import { useTimer } from "@/src/features/timer/store";
-import { Pause, Play, RefreshCcw } from "lucide-react";
-import { useEffect } from "react";
+import { useRestAlertToggle } from "@/src/features/notifications/hooks";
+import { Bell, BellOff, Pause, Play, RefreshCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+/** Past this many seconds overdue, the page was away and a chime would be stale. */
+const STALE_ALERT_SECS = 5;
+
 export default function RestTimeTracker() {
-  const { currentTime, isRunning, start, pause, play, setTime, restTime } =
-    useTimer();
+  const {
+    currentTime,
+    isRunning,
+    endsAt,
+    start,
+    pause,
+    play,
+    setTime,
+    restTime,
+  } = useTimer();
+  const alertedFor = useRef<number | null>(null);
+  const notify = useRestAlertToggle();
 
   const mins =
     currentTime < 0
@@ -18,20 +32,38 @@ export default function RestTimeTracker() {
     .padStart(2, "0");
 
   const Icon = isRunning ? Pause : Play;
+  const NotifyIcon = notify.enabled ? Bell : BellOff;
 
   function playSound() {
     const audio = new Audio("/alert.wav");
     audio.play();
   }
   useEffect(() => {
-    if (currentTime === 0 && isRunning) {
-      toast("Rest complete!");
-      playSound();
-    }
-  }, [currentTime, isRunning]);
+    // Ticks can skip exactly zero in a throttled tab, so test for "at or past".
+    if (!isRunning || endsAt === null || currentTime > 0) return;
+    if (alertedFor.current === endsAt) return;
+    alertedFor.current = endsAt;
+
+    toast("Rest complete!");
+    if (currentTime >= -STALE_ALERT_SECS) playSound();
+  }, [currentTime, isRunning, endsAt]);
 
   return (
-    <div className="relative bottom-0 pt-4 flex flex-col">
+    <div className="relative bottom-0 flex flex-col">
+      <div className="flex justify-end px-2 pt-2 pb-1">
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={notify.toggle}
+          disabled={notify.isPending}
+          aria-pressed={notify.enabled}
+        >
+          <NotifyIcon />
+          {notify.enabled
+            ? "Notifying when rest ends"
+            : "Notify me when rest ends"}
+        </Button>
+      </div>
       <progress className="progress-bar" value={currentTime} max={restTime}>
         {currentTime / restTime}%
       </progress>

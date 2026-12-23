@@ -67,4 +67,29 @@ describe("rest timer", () => {
       timerInterval: null,
     });
   });
+
+  it("catches up after the clock jumps, as in a frozen background tab", () => {
+    timer().start(60);
+    vi.setSystemTime(Date.now() + 45_000);
+    timer().sync();
+    expect(timer().currentTime).toBe(15);
+  });
+
+  it("moves the end time when adjusted while running", () => {
+    timer().start(60);
+    const before = timer().endsAt!;
+    timer().setTime(timer().currentTime + 15);
+    expect(timer().endsAt).toBe(before + 15_000);
+    expect(timer().currentTime).toBe(75);
+  });
+
+  it("has no end time while paused or cleared", () => {
+    timer().start(60);
+    timer().pause();
+    expect(timer().endsAt).toBeNull();
+    timer().play();
+    expect(timer().endsAt).not.toBeNull();
+    timer().clear();
+    expect(timer().endsAt).toBeNull();
+  });
 });

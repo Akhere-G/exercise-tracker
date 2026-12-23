@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { WorkoutSetSchema } from "./schema";
 import { persist } from "zustand/middleware";
 import { Exercise as BaseExercise } from "../exercises/types";
+import { useTimer } from "../timer/store";
 
 export interface ActiveSet extends WorkoutSetSchema {
   isCompleted?: boolean;
@@ -51,7 +52,9 @@ export const useWorkout = create<WorkoutState>()(
               : e,
           ),
         })),
-      resetState: () =>
+      resetState: () => {
+        // A finished or discarded workout leaves no rest running.
+        useTimer.getState().clear();
         set({
           routineId: null,
           routineName: null,
@@ -59,7 +62,8 @@ export const useWorkout = create<WorkoutState>()(
           duration: null,
           exercises: [],
           currentExerciseId: 0,
-        }),
+        });
+      },
     }),
     {
       name: workoutStorageKey,

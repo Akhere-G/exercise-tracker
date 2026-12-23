@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy.orm import sessionmaker
 
 from app.models import Notification, NotificationSubscription, Routine
+from app.services import push
 from app.workers import scheduler
 
 
@@ -149,8 +150,8 @@ def test_a_routine_is_retried_when_nobody_received_the_reminder(
 def test_no_notification_is_stored_for_a_user_with_no_subscription(
     db, user, monkeypatch
 ):
-    monkeypatch.setattr(scheduler.settings, "vapid_private_key", "key")
-    monkeypatch.setattr(scheduler.settings, "vapid_contact", "me@example.com")
+    monkeypatch.setattr(push.settings, "vapid_private_key", "key")
+    monkeypatch.setattr(push.settings, "vapid_contact", "me@example.com")
 
     delivered = scheduler.send_push_to_user_subscriptions(db, user.id, "Hi", "There")
 
@@ -159,7 +160,7 @@ def test_no_notification_is_stored_for_a_user_with_no_subscription(
 
 
 def test_nothing_is_sent_without_vapid_settings(db, user, monkeypatch):
-    monkeypatch.setattr(scheduler.settings, "vapid_private_key", None)
+    monkeypatch.setattr(push.settings, "vapid_private_key", None)
     db.add(
         NotificationSubscription(
             user_id=user.id,

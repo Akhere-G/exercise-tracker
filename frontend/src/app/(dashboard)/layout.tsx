@@ -10,6 +10,7 @@ import { getSessionOwnerId } from "@/src/features/auth/session";
 import { WorkoutOwnerGuard } from "@/src/features/workout/components/WorkoutOwnerGuard";
 import { getProfileResponse } from "@/src/features/profile/queries";
 import { DEFAULT_PROFILE } from "@/src/features/profile/types";
+import RestAlertSync from "@/src/features/notifications/components/RestAlertSync";
 import { ProfileProvider } from "@/src/features/profile/components/ProfileProvider";
 
 export const metadata: Metadata = {
@@ -46,6 +47,7 @@ export default async function RootLayout({
     <ProfileProvider profile={profile}>
       <Toaster position="top-right" theme="dark" richColors closeButton />
       <WorkoutOwnerGuard ownerId={ownerId} />
+      <RestAlertSync />
 
       <a
         href="#main"

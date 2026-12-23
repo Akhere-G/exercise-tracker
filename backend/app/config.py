@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     # Contact the push services can reach (an email or https URL) if we misbehave.
     vapid_contact: str | None = None
 
+    # Rest-timer pushes are scheduled on Google Cloud Tasks. All three must be set
+    # for the feature to run; without them the app only alerts while it is open.
+    # The queue is the full path: projects/<id>/locations/<region>/queues/<name>.
+    cloud_tasks_queue: str | None = None
+    # Service account the task signs its call to this API with.
+    cloud_tasks_service_account: str | None = None
+    # Public URL of this API, e.g. https://api.example.com (no trailing slash).
+    backend_public_url: str | None = None
+
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash"
     groq_api_key: str | None = None

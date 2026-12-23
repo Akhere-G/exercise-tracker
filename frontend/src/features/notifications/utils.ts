@@ -62,3 +62,17 @@ export async function registerAndSubscribe(): Promise<NotificationCreate> {
     },
   };
 }
+
+/** The push endpoint of this browser, or null if it is not subscribed. */
+export async function getSubscriptionEndpoint(): Promise<string | null> {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return null;
+  }
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  return subscription?.endpoint ?? null;
+}
+
+export function isPushSupported(): boolean {
+  return "serviceWorker" in navigator && "PushManager" in window;
+}

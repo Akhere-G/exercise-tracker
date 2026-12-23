@@ -13,3 +13,29 @@ export async function subscribe(
     return handleApiError(err);
   }
 }
+
+/** Tells the server when this device's rest ends so it can push if the app is away. */
+export async function scheduleRestAlert(
+  endpoint: string,
+  remainingSecs: number,
+  restSecs: number,
+): Promise<ActionResponse<{ scheduled: boolean }>> {
+  try {
+    const { data } = await api.put<{ scheduled: boolean }>(
+      "/notifications/rest-alert",
+      { endpoint, remainingSecs, restSecs },
+    );
+    return { success: true, data };
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+export async function cancelRestAlert(): Promise<ActionResponse<null>> {
+  try {
+    await api.delete("/notifications/rest-alert");
+    return { success: true, data: null };
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
