@@ -16,8 +16,11 @@ import {
   DropdownMenuTrigger,
 } from "@/src/components/ui/dropdown-menu";
 import { track } from "@/src/features/analytics/utils";
+import { useWeightUnit } from "@/src/features/profile/components/ProfileProvider";
 import { deleteRoutine } from "@/src/features/routines/actions";
 import { Routine } from "@/src/features/routines/types";
+import { routineToText } from "@/src/features/routines/utils";
+import { shareText } from "@/src/features/share/utils";
 import { MoreVertical } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +29,22 @@ export default function RoutineModal({ routine }: { routine: Routine }) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   const router = useRouter();
+  const weightUnit = useWeightUnit();
+
+  const share = async () => {
+    try {
+      const method = await shareText({
+        title: routine.name,
+        text: routineToText(routine, weightUnit),
+      });
+      if (method === "cancelled") return;
+      track("share_routine", { method });
+      if (method === "copy") toast.success("Routine copied");
+    } catch {
+      toast.error("Could not share the routine.");
+    }
+  };
+
   return (
     <div>
       <DropdownMenu>
@@ -45,6 +64,19 @@ export default function RoutineModal({ routine }: { routine: Routine }) {
             onClick={() => router.push(`/routines/edit/${routine.id}`)}
           >
             Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={share}>Share</DropdownMenuItem>
+          <DropdownMenuItem
+            asChild
+            className="font-normal text-popover-foreground hover:opacity-100"
+          >
+            <a
+              href={`/api/export/routines?routineId=${routine.id}`}
+              download
+              onClick={() => track("click_export_data")}
+            >
+              Export CSV
+            </a>
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

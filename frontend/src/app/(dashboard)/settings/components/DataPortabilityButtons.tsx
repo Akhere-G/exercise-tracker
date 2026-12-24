@@ -31,6 +31,20 @@ export default function DataPortabilityButtons() {
           Export Body Weight (.csv)
         </a>
       </SettingsRow>
+      <SettingsRow
+        label="Routines"
+        hint="Every exercise, set and target as a CSV file"
+      >
+        <a
+          href="/api/export/routines"
+          download
+          className={downloadClass}
+          onClick={() => track("click_export_data")}
+        >
+          <Download className="size-4" aria-hidden="true" />
+          Export Routines (.csv)
+        </a>
+      </SettingsRow>
     </SettingsSection>
   );
 }

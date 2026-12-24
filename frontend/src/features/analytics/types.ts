@@ -57,6 +57,7 @@ export type AnalyticsEvents = {
   routine_synced: undefined;
   repeat_workout: undefined;
   share_workout: { method: "share" | "download" };
+  share_routine: { method: "share" | "copy" };
   save_body_weight: undefined;
   apply_progression: { action: string };
   apply_program: { slug: string };

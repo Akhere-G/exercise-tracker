@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { benchPress, makeRoutineItem, pushUp, squat } from "@/tests/factories";
+import {
+  benchPress,
+  makeRoutine,
+  makeRoutineItem,
+  plank,
+  pushUp,
+  running,
+  squat,
+} from "@/tests/factories";
 import {
   diffRoutine,
   formatTarget,
   getDayStr,
   hasRoutineDiff,
   reorderRoutineItems,
+  routineToText,
   toggleSupersetLink,
   toLocalSchedule,
   toUtcSchedule,
@@ -179,5 +188,66 @@ describe("formatTarget", () => {
     expect(formatTarget({ ...run, targetDistanceMeters: 800 }, "kg")).toBe(
       "800 m in 12:00",
     );
+  });
+});
+
+describe("routineToText", () => {
+  it("lists each exercise in order with its target and the local schedule", () => {
+    const routine = makeRoutine({
+      routineItems: [
+        makeRoutineItem(plank, {
+          order: 2,
+          targetReps: null,
+          targetDurationSecs: 45,
+        }),
+        makeRoutineItem(benchPress, { order: 0, targetWeight: 60 }),
+        makeRoutineItem(running, {
+          order: 3,
+          targetSets: 1,
+          targetReps: null,
+          targetDurationSecs: 720,
+          targetDistanceMeters: 2000,
+        }),
+        makeRoutineItem(pushUp, { order: 1, targetReps: 15 }),
+      ],
+    });
+
+    // 18:30 UTC on Monday is 00:00 on Tuesday in Asia/Kolkata.
+    expect(routineToText(routine, "kg")).toBe(
+      [
+        "Push day · Tuesday 00:00",
+        "1. Bench Press: 3 x 10 @ 60 kg",
+        "2. Push Up: 3 x 15",
+        "3. Plank: 3 x 00:45",
+        "4. Running: 2 km in 12:00",
+      ].join("\n"),
+    );
+  });
+
+  it("uses the user's weight unit", () => {
+    const routine = makeRoutine({
+      routineItems: [makeRoutineItem(benchPress, { targetWeight: 100 })],
+    });
+
+    expect(routineToText(routine, "lb")).toContain("@ 220.5 lb");
+  });
+
+  it("names the day alone without a start time, and letters supersets", () => {
+    const routine = makeRoutine({
+      startTime: null,
+      day: 4,
+      routineItems: [
+        makeRoutineItem(benchPress, { order: 0, supersetGroup: 9 }),
+        makeRoutineItem(pushUp, { order: 1, supersetGroup: 9 }),
+        makeRoutineItem(squat, { order: 2 }),
+      ],
+    });
+
+    expect(routineToText(routine, "kg").split("\n")).toEqual([
+      "Push day · Friday",
+      "1. Bench Press: 3 x 10 (superset A)",
+      "2. Push Up: 3 x 10 (superset A)",
+      "3. Squat: 3 x 10",
+    ]);
   });
 });
