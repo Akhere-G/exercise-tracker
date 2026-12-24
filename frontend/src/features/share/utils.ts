@@ -28,3 +28,26 @@ export async function shareElementAsImage(
   URL.revokeObjectURL(url);
   return "download";
 }
+
+/** Shares text through the device's share sheet, or copies it where sharing is unsupported. */
+export async function shareText({
+  text,
+  title,
+}: {
+  text: string;
+  title: string;
+}): Promise<"share" | "copy" | "cancelled"> {
+  if (navigator.canShare?.({ text, title })) {
+    try {
+      await navigator.share({ text, title });
+      return "share";
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return "cancelled";
+      }
+    }
+  }
+
+  await navigator.clipboard.writeText(text);
+  return "copy";
+}

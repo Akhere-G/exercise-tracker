@@ -5,24 +5,42 @@ import { api } from "@/src/lib/axios";
 const EXPORTS: Record<string, string> = {
   workouts: "workouts.csv",
   "body-weight": "body-weight.csv",
+  routines: "routines.csv",
 };
 
+/** Only the routines export narrows to one item, by `?routineId=`. */
+function routineIdParam(kind: string, request: NextRequest) {
+  const routineId = request.nextUrl.searchParams.get("routineId");
+  if (kind !== "routines" || routineId === null) return null;
+  return /^\d+$/.test(routineId) ? routineId : undefined;
+}
+
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ kind: string }> },
 ) {
   const { kind } = await params;
   const path = EXPORTS[kind];
   if (!path) return new NextResponse("Not found", { status: 404 });
 
+  const routineId = routineIdParam(kind, request);
+  if (routineId === undefined) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
   try {
     const response = await api.get<string>(`/export/${path}`, {
       responseType: "text",
+      params: routineId ? { routineId } : undefined,
     });
+    // The backend names a single routine's file after the routine.
+    const disposition =
+      response.headers["content-disposition"] ??
+      `attachment; filename="gains-${path}"`;
     return new NextResponse(response.data, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="gains-${path}"`,
+        "Content-Disposition": disposition,
         "Cache-Control": "no-store",
       },
     });

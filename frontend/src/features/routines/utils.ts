@@ -1,5 +1,6 @@
 import { moveItem } from "@/src/lib/reorder";
 import { formatWeight, WeightUnit } from "@/src/lib/units";
+import { Routine } from "./types";
 
 export const getDayStr = (day: number) => {
   switch (day) {
@@ -208,4 +209,41 @@ export function formatTarget(target: TargetSummary, unit: WeightUnit): string {
     return `${targetSets} x ${formatClock(targetDurationSecs)}`;
   }
   return `${targetSets} sets`;
+}
+
+const scheduleLine = ({ day, startTime }: Routine) => {
+  if (!startTime) return getDayStr(day);
+  const local = toLocalSchedule(day, startTime);
+  return `${getDayStr(local.day)} ${local.time}`;
+};
+
+/** Superset groups as letters, in the order they first appear: A, B, … */
+const supersetLetters = (groups: (number | null)[]) => {
+  const letters = new Map<number, string>();
+  for (const group of groups) {
+    if (group !== null && !letters.has(group)) {
+      letters.set(group, String.fromCharCode(65 + letters.size));
+    }
+  }
+  return letters;
+};
+
+/**
+ * A routine as plain text to paste into a chat or a note:
+ * its name and schedule, then one numbered line per exercise with its target.
+ */
+export function routineToText(routine: Routine, unit: WeightUnit): string {
+  const items = [...routine.routineItems].sort((a, b) => a.order - b.order);
+  const letters = supersetLetters(items.map((item) => item.supersetGroup));
+
+  const exerciseLines = items.map((item, index) => {
+    const letter =
+      item.supersetGroup === null ? undefined : letters.get(item.supersetGroup);
+    const superset = letter ? ` (superset ${letter})` : "";
+    return `${index + 1}. ${item.exercise.name}: ${formatTarget(item, unit)}${superset}`;
+  });
+
+  return [`${routine.name} · ${scheduleLine(routine)}`, ...exerciseLines].join(
+    "\n",
+  );
 }

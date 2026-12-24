@@ -11,7 +11,9 @@ export interface RecordedRequest {
   forwardedFor: string | undefined;
 }
 
-export type Reply = { status: number; data?: unknown } | { networkError: true };
+export type Reply =
+  | { status: number; data?: unknown; headers?: Record<string, string> }
+  | { networkError: true };
 
 const originalAdapter = api.defaults.adapter;
 
@@ -53,7 +55,7 @@ export function stubApi(
       status: reply.status,
       statusText: "",
       data: reply.data,
-      headers: new AxiosHeaders(),
+      headers: new AxiosHeaders(reply.headers),
       config,
     };
     if (reply.status >= 400) {
