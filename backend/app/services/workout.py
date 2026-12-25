@@ -8,6 +8,7 @@ from app.models import Exercise, ExerciseMuscle, Routine, Workout, WorkoutSet
 from app.schemas.workout import MAX_NEW_WORKOUT_SECS, WorkoutCreate, WorkoutUpdate
 from app.services import achievement as achievement_service
 from app.services import milestones as milestones_service
+from app.services import plan as plan_service
 
 logger = logging.getLogger(__name__)
 
@@ -155,10 +156,12 @@ def calculate_current_frequency_streaks(
 def create_workout(db: Session, user_id: int, workout_in: WorkoutCreate):
     duration_capped = workout_in.duration > MAX_NEW_WORKOUT_SECS
     duration = min(workout_in.duration, MAX_NEW_WORKOUT_SECS)
+    active_plan = plan_service.get_active_plan(db, user_id)
     try:
         workout = Workout(
             user_id=user_id,
             routine_id=workout_in.routine_id,
+            plan_id=active_plan.id if active_plan is not None else None,
             completed_at=workout_in.completed_at,
             duration=duration,
             sets=[

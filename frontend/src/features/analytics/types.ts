@@ -61,6 +61,10 @@ export type AnalyticsEvents = {
   save_body_weight: undefined;
   apply_progression: { action: string };
   apply_program: { slug: string };
+  create_plan: { focus: string; weeks: number; starts_today: boolean };
+  extend_plan: { extra_weeks: number };
+  end_plan: { ended_early: boolean; kept_routines: boolean };
+  move_routine_to_plan: { to_plan: boolean };
   build_routine: { day_count: number };
   complete_onboarding: undefined;
   search_exercises: {

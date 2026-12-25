@@ -13,6 +13,7 @@ from app.models import (
     Exercise,
     Notification,
     NotificationSubscription,
+    Plan,
     Routine,
     RoutineItem,
     User,
@@ -351,6 +352,7 @@ def _delete_demo_data(db: Session, demo_id: int) -> None:
         UserAchievement,
         Workout,
         Routine,
+        Plan,
         Notification,
         NotificationSubscription,
     ):

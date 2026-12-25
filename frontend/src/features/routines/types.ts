@@ -19,5 +19,9 @@ export interface Routine {
   name: string;
   day: number;
   startTime: string | null;
+  /** The plan the routine belongs to, or null for a routine in no plan. */
+  planId: number | null;
+  /** When it was last done; only the routine list fills it in. */
+  lastCompletedAt?: string | null;
   routineItems: RoutineItem[];
 }

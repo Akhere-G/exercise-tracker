@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/routines",
     label: "Routines",
     icon: Dumbbell,
-    also: ["/programs", "/workouts/active"],
+    also: ["/programs", "/plans", "/workouts/active"],
   },
   { href: "/workouts", label: "History", icon: Calendar },
   {

@@ -18,6 +18,13 @@ class Workout(Base, AuditMixin):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE")
     )
+    # The plan this workout counts toward, fixed when it is saved.
+    plan_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("plans.id", ondelete="SET NULL", name="fk_workouts_plan_id"),
+        index=True,
+        nullable=True,
+    )
     completed_at: Mapped[datetime] = mapped_column(DateTime)
     duration: Mapped[int] = mapped_column(Integer)
     sets: Mapped[list["WorkoutSet"]] = relationship(

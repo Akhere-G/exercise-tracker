@@ -1,8 +1,9 @@
 import statistics
 from collections.abc import Sequence
+from datetime import datetime
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.constants.metrics import TARGET_FIELDS
@@ -14,10 +15,22 @@ from app.schemas.routine import (
     RoutineUpdate,
 )
 from app.services import exercise as exercise_service
+from app.services import plan as plan_service
 from app.services import targets as targets_service
 
 
+def _last_completed_by_routine(db: Session, user_id: int) -> dict[int, datetime]:
+    statement = (
+        select(Workout.routine_id, func.max(Workout.completed_at))
+        .where(Workout.user_id == user_id, Workout.routine_id.is_not(None))
+        .group_by(Workout.routine_id)
+    )
+    rows = db.execute(statement).all()
+    return dict(rows)
+
+
 def get_routines(db: Session, user_id: int):
+    """Each routine carries when it was last done, so the page can mark this week's."""
     stmt = (
         select(Routine)
         .options(
@@ -29,7 +42,12 @@ def get_routines(db: Session, user_id: int):
         .where(Routine.user_id == user_id)
         .order_by(Routine.day)
     )
-    return db.execute(stmt).scalars().all()
+    routines = db.execute(stmt).scalars().all()
+    last_completed = _last_completed_by_routine(db, user_id)
+    for routine in routines:
+        # Transient response field; not a column.
+        routine.last_completed_at = last_completed.get(routine.id)
+    return routines
 
 
 def get_routine(db: Session, user_id: int, routine_id: int):
@@ -101,11 +119,16 @@ def _item_columns(item: RoutineItemCreate, metrics: str) -> dict:
 
 
 def _add_routine(
-    db: Session, user_id: int, routine: RoutineCreate, metrics: dict[int, str]
+    db: Session,
+    user_id: int,
+    routine: RoutineCreate,
+    metrics: dict[int, str],
+    plan_id: int | None,
 ) -> Routine:
     new_routine = Routine(
         name=routine.name,
         user_id=user_id,
+        plan_id=plan_id,
         day=routine.day,
         start_time=routine.start_time,
     )
@@ -125,7 +148,12 @@ def create_routines(
     try:
         all_items = [item for routine in routines for item in routine.routine_items]
         metrics = _check_targets_fit_exercises(db, all_items)
-        created = [_add_routine(db, user_id, routine, metrics) for routine in routines]
+        created = []
+        for routine in routines:
+            plan_id = plan_service.plan_id_for_new_routine(
+                db, user_id, "plan_id" in routine.model_fields_set, routine.plan_id
+            )
+            created.append(_add_routine(db, user_id, routine, metrics, plan_id))
         db.commit()
         for routine in created:
             db.refresh(routine)
@@ -152,6 +180,8 @@ def update_routine(
             return old_routine
 
         data = routine_data.model_dump(exclude_unset=True, exclude={"routine_items"})
+        if data.get("plan_id") is not None:
+            plan_service.ensure_plan_belongs_to_user(db, user_id, data["plan_id"])
         for k, v in data.items():
             setattr(old_routine, k, v)
 
@@ -261,9 +291,16 @@ def create_routine_from_workout(
     db: Session, user_id: int, workout: Workout, data: RoutineFromWorkout
 ):
     items = _require_sets(workout)
+    plan_id = plan_service.plan_id_for_new_routine(
+        db, user_id, "plan_id" in data.model_fields_set, data.plan_id
+    )
     try:
         routine = Routine(
-            name=data.name, user_id=user_id, day=data.day, start_time=data.start_time
+            name=data.name,
+            user_id=user_id,
+            plan_id=plan_id,
+            day=data.day,
+            start_time=data.start_time,
         )
         db.add(routine)
         db.flush()
