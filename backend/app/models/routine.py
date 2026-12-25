@@ -16,6 +16,12 @@ class Routine(Base, AuditMixin):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    plan_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("plans.id", ondelete="SET NULL", name="fk_routines_plan_id"),
+        index=True,
+        nullable=True,
+    )
     day: Mapped[int] = mapped_column(Integer)
     start_time: Mapped[time | None] = mapped_column(Time(timezone=True))
     # When a start-time reminder last went out (naive UTC), to avoid sending twice.

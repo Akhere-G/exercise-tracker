@@ -2,7 +2,7 @@ from datetime import time, timedelta
 
 from pydantic import Field, field_validator, model_validator
 
-from .base import BaseModel, not_nullable
+from .base import BaseModel, UtcDatetime, not_nullable
 from .exercise import Exercise
 
 MAX_ROUTINE_ITEMS = 100
@@ -70,6 +70,8 @@ class RoutineBase(BaseModel):
     name: str
     day: int
     start_time: time | None = None
+    # Left out on create, the routine joins the active plan; null keeps it out.
+    plan_id: int | None = None
 
 
 class RoutineCreate(RoutineBase):
@@ -89,6 +91,7 @@ class RoutineFromWorkout(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     day: int = Field(ge=0, le=6)
     start_time: time | None = None
+    plan_id: int | None = None
 
     _validate_start_time = field_validator("start_time")(_require_utc)
 
@@ -97,12 +100,15 @@ class Routine(RoutineBase):
     id: int
     user_id: int
     routine_items: list[RoutineItem] = []
+    # Filled in by the routine list only.
+    last_completed_at: UtcDatetime | None = None
 
 
 class RoutineUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
     day: int | None = Field(default=None, ge=0, le=6)
     start_time: time | None = None
+    plan_id: int | None = None
     routine_items: list[RoutineItemCreate] | None = Field(
         default=None, max_length=MAX_ROUTINE_ITEMS
     )

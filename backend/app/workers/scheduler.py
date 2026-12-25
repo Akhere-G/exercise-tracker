@@ -6,7 +6,8 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import Notification, NotificationSubscription, Routine, User
+from app.models import Notification, NotificationSubscription, Plan, Routine, User
+from app.models.plan import FINISHED
 from app.services import push
 
 logger = logging.getLogger(__name__)
@@ -83,8 +84,11 @@ def find_routines_to_remind(db: Session, now: datetime):
     statement = (
         select(Routine)
         .join(User, User.id == Routine.user_id)
+        .outerjoin(Plan, Plan.id == Routine.plan_id)
         .where(
             User.is_demo.is_(False),
+            # Routines put away with a finished plan are no longer trained.
+            or_(Plan.id.is_(None), Plan.status != FINISHED),
             or_(*window_filters),
             or_(
                 Routine.last_reminded_at.is_(None),

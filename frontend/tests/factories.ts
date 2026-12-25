@@ -147,6 +147,8 @@ export function makeRoutine(
     name: "Push day",
     day: 0,
     startTime: "18:30:00Z",
+    planId: null,
+    lastCompletedAt: null,
     routineItems: exercises.map((exercise, order) =>
       makeRoutineItem(exercise, { order }),
     ),

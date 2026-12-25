@@ -17,6 +17,8 @@ import {
 } from "@/src/components/ui/dropdown-menu";
 import { track } from "@/src/features/analytics/utils";
 import { useWeightUnit } from "@/src/features/profile/components/ProfileProvider";
+import MoveRoutineDialog from "@/src/features/plans/components/MoveRoutineDialog";
+import type { Plan } from "@/src/features/plans/types";
 import { deleteRoutine } from "@/src/features/routines/actions";
 import { Routine } from "@/src/features/routines/types";
 import { routineToText } from "@/src/features/routines/utils";
@@ -25,8 +27,15 @@ import { MoreVertical } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function RoutineModal({ routine }: { routine: Routine }) {
+export default function RoutineModal({
+  routine,
+  plans,
+}: {
+  routine: Routine;
+  plans: Plan[];
+}) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
 
   const router = useRouter();
   const weightUnit = useWeightUnit();
@@ -65,6 +74,9 @@ export default function RoutineModal({ routine }: { routine: Routine }) {
           >
             Edit
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setMoveOpen(true)}>
+            Move to…
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={share}>Share</DropdownMenuItem>
           <DropdownMenuItem
             asChild
@@ -86,6 +98,13 @@ export default function RoutineModal({ routine }: { routine: Routine }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <MoveRoutineDialog
+        routine={routine}
+        plans={plans}
+        open={moveOpen}
+        onOpenChange={setMoveOpen}
+      />
 
       <Dialog
         open={deleteModalOpen}
