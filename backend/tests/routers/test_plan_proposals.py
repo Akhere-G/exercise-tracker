@@ -1046,3 +1046,30 @@ def test_a_failed_apply_changes_nothing(client, auth_headers, plan, push, reply)
     assert unchanged["name"] == plan["name"]
     reread = get_proposal(client, auth_headers, plan["id"], proposal["id"])
     assert reread["status"] == "pending"
+
+
+def test_a_day_and_time_move_is_one_change_with_both_reasons(
+    client, auth_headers, plan, push, reply
+):
+    reply(
+        coach(
+            {
+                "kind": "routineField",
+                "routineId": push["id"],
+                "field": "day",
+                "value": 4,
+                "reason": "You asked for Friday.",
+            },
+            {
+                "kind": "routineField",
+                "routineId": push["id"],
+                "field": "startTime",
+                "value": "18:00",
+                "reason": "You asked for 6pm.",
+            },
+        )
+    )
+
+    [change] = proposed(client, auth_headers, plan["id"])["changes"]
+
+    assert change["reason"] == "You asked for Friday. You asked for 6pm."

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProposalChange, ProposalItem } from "./types";
 import {
+  applicableSelection,
   blockedChangeIds,
   groupChanges,
   initialSelection,
@@ -156,5 +157,20 @@ describe("groupChanges", () => {
     ]);
     expect(groups[1].changes.map((change) => change.id)).toEqual(["d1", "r1"]);
     expect(groups[2].changes.map((change) => change.id)).toEqual(["a1", "s1"]);
+  });
+});
+
+describe("applicableSelection", () => {
+  it("drops a ticked change once it is out of date", () => {
+    // Ticked before a refresh marked the swap out of date.
+    const ticked = new Set(["p1", "s1"]);
+
+    expect(applicableSelection(changes, ticked)).toEqual(new Set(["p1"]));
+  });
+
+  it("drops edits inside a routine whose deletion is ticked", () => {
+    expect(applicableSelection(changes, new Set(["d1", "r1"]))).toEqual(
+      new Set(["d1"]),
+    );
   });
 });
