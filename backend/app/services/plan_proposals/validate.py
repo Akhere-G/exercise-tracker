@@ -598,21 +598,35 @@ def is_schedule_move(raw: dict[str, Any]) -> bool:
 
 
 def gather_schedule_moves(raw_changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One change per routine for its day and start time, where the first was."""
+    """One change per routine for its day and start time, where the first was.
+
+    The merged change keeps every reason the coach gave, in order.
+    """
     gathered = []
-    moves_by_routine: dict[Any, dict[str, Any]] = {}
+    merged_by_routine: dict[Any, dict[str, Any]] = {}
     for raw in raw_changes:
         if not is_schedule_move(raw):
             gathered.append(raw)
             continue
         routine_id = raw.get("routineId")
-        if routine_id in moves_by_routine:
-            moves_by_routine[routine_id][raw["field"]] = raw.get("value")
-            continue
-        moves = {raw["field"]: raw.get("value")}
-        moves_by_routine[routine_id] = moves
-        gathered.append({**raw, "scheduleMoves": moves})
+        merged = merged_by_routine.get(routine_id)
+        if merged is None:
+            merged = {**raw, "scheduleMoves": {}, "reason": ""}
+            merged_by_routine[routine_id] = merged
+            gathered.append(merged)
+        merged["scheduleMoves"][raw["field"]] = raw.get("value")
+        merged["reason"] = _join_reasons(merged["reason"], raw.get("reason"))
     return gathered
+
+
+def _join_reasons(earlier: str, later: object) -> str:
+    """Two reasons as one sentence pair, leaving out a missing or repeated one."""
+    later_text = later.strip() if isinstance(later, str) else ""
+    if not later_text or later_text == earlier:
+        return earlier
+    if not earlier:
+        return later_text
+    return f"{earlier} {later_text}"
 
 
 def draft_changes(reply: CoachReply, ctx: DraftContext) -> Draft:

@@ -7,6 +7,7 @@ import { cn } from "@/src/lib/componentUtils";
 import { applyProposal, discardProposal } from "../actions";
 import type { PlanProposal } from "../types";
 import {
+  applicableSelection,
   blockedChangeIds,
   groupChanges,
   initialSelection,
@@ -26,6 +27,8 @@ export default function ProposalReview({
   const [isBusy, setIsBusy] = useState(false);
   const router = useRouter();
   const blocked = blockedChangeIds(proposal.changes, selected);
+  // A refresh can mark a ticked change out of date; it is no longer applied.
+  const applicable = applicableSelection(proposal.changes, selected);
   const groups = groupChanges(proposal.changes);
 
   const toggle = (changeId: string) =>
@@ -34,7 +37,7 @@ export default function ProposalReview({
   const apply = async () => {
     // Applied in the order the changes are listed.
     const changeIds = proposal.changes
-      .filter((change) => selected.has(change.id))
+      .filter((change) => applicable.has(change.id))
       .map((change) => change.id);
     setIsBusy(true);
     const response = await applyProposal(
@@ -99,7 +102,7 @@ export default function ProposalReview({
                       <input
                         type="checkbox"
                         className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                        checked={selected.has(change.id)}
+                        checked={applicable.has(change.id)}
                         disabled={isBlocked || isBusy}
                         onChange={() => toggle(change.id)}
                       />
@@ -151,7 +154,7 @@ export default function ProposalReview({
         {proposal.changes.length > 0 && (
           <Button
             type="button"
-            disabled={isBusy || selected.size === 0}
+            disabled={isBusy || applicable.size === 0}
             onClick={apply}
           >
             Apply selected

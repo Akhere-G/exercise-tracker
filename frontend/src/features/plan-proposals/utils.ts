@@ -52,6 +52,22 @@ export function blockedChangeIds(
   return blocked;
 }
 
+/**
+ * The ticked changes that can still be applied. A change ticked earlier may
+ * since have gone out of date, or sit inside a routine now being deleted.
+ */
+export function applicableSelection(
+  changes: ProposalChange[],
+  selected: Set<string>,
+): Set<string> {
+  const blocked = blockedChangeIds(changes, selected);
+  const applicable = new Set<string>();
+  for (const id of selected) {
+    if (!blocked.has(id)) applicable.add(id);
+  }
+  return applicable;
+}
+
 /** Every change that can be applied, ticked to start with. */
 export function initialSelection(changes: ProposalChange[]): Set<string> {
   const selected = new Set<string>();
