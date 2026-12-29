@@ -21,3 +21,14 @@ export const getPlans = async (): Promise<ActionResponse<Plan[]>> => {
     return handleApiError<Plan[]>(err);
   }
 };
+
+export const getPlan = async (
+  planId: number,
+): Promise<ActionResponse<Plan>> => {
+  try {
+    const response = await api.get<Plan>(`/plans/${planId}`);
+    return { success: true, data: response.data };
+  } catch (err) {
+    return handleApiError<Plan>(err);
+  }
+};

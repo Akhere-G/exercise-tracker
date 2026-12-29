@@ -5,6 +5,7 @@ from .exercise_muscle import ExerciseMuscle
 from .muscle import Muscle
 from .notifications import Notification, NotificationSubscription, RestAlert
 from .plan import Plan
+from .plan_proposal import PlanProposal
 from .profile import UserExerciseSetting, UserProfile
 from .routine import Routine, RoutineItem
 from .user import User
@@ -19,6 +20,7 @@ __all__ = [
     "Notification",
     "NotificationSubscription",
     "Plan",
+    "PlanProposal",
     "RestAlert",
     "Routine",
     "RoutineItem",

@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/src/components/ui/dropdown-menu";
+import { recommendPath } from "@/src/features/plan-proposals/utils";
 import type { Plan } from "../types";
 import {
   describePlanDates,
@@ -64,6 +65,9 @@ export default function PlanCard({ plan }: { plan: Plan }) {
                 Extend plan
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem asChild>
+              <Link href={recommendPath(plan.id)}>Recommend changes</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/plans">All plans</Link>
             </DropdownMenuItem>

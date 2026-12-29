@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Card } from "@/src/components/card";
 import { Button } from "@/src/components/ui/button";
+import { recommendPath } from "@/src/features/plan-proposals/utils";
 import { startPlan } from "../actions";
 import type { Plan } from "../types";
 import { describePlanDates, FOCUS_LABELS } from "../utils";
@@ -51,11 +53,18 @@ export default function PlanListItem({
           {describePlanDates(plan)}
         </span>
       </div>
-      {plan.status === "upcoming" && canStart && (
-        <Button variant="secondary" onClick={start} disabled={isStarting}>
-          Start now
-        </Button>
-      )}
+      <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+        {plan.status !== "finished" && (
+          <Button variant="secondary" asChild>
+            <Link href={recommendPath(plan.id)}>Recommend changes</Link>
+          </Button>
+        )}
+        {plan.status === "upcoming" && canStart && (
+          <Button variant="secondary" onClick={start} disabled={isStarting}>
+            Start now
+          </Button>
+        )}
+      </div>
     </Card>
   );
 }
