@@ -68,14 +68,6 @@ def _item_targets(item: RoutineItemCreate) -> dict[str, float | None]:
     return {field: getattr(item, field) for field in TARGET_FIELDS}
 
 
-def _keep_set_targets(targets: dict[str, float | None]) -> dict[str, float | None]:
-    """A target of zero means no target, so it is stored as missing."""
-    return {
-        field: (value if value is not None and value > 0 else None)
-        for field, value in targets.items()
-    }
-
-
 def _check_targets_fit_exercises(
     db: Session, items: Sequence[RoutineItemCreate]
 ) -> dict[int, str]:
@@ -107,11 +99,11 @@ def _check_targets_fit_exercises(
 
 
 def _item_columns(item: RoutineItemCreate, metrics: str) -> dict:
-    targets = targets_service.applicable_targets(metrics, _item_targets(item))
+    targets = targets_service.stored_targets(metrics, _item_targets(item))
     return {
         "exercise_id": item.exercise_id,
         "target_sets": item.target_sets,
-        **_keep_set_targets(targets),
+        **targets,
         "order": item.order,
         "rest_secs": item.rest_secs,
         "superset_group": item.superset_group,

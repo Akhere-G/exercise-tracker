@@ -19,6 +19,7 @@ from app.routers import (
     exercises,
     export,
     notifications,
+    plan_proposals,
     plans,
     profile,
     programs,
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(exercises.router)
     app.include_router(routines.router)
     app.include_router(plans.router)
+    app.include_router(plan_proposals.router)
     app.include_router(notifications.router)
     app.include_router(achievements.router)
     app.include_router(stats.router)

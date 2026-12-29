@@ -26,6 +26,20 @@ def applicable_targets(
     }
 
 
+def stored_targets(
+    metrics: str, targets: Mapping[str, float | None]
+) -> dict[str, float | None]:
+    """The targets as a routine item stores them.
+
+    Fields the exercise type does not track are dropped, and a target of zero
+    means no target, so it is stored as missing.
+    """
+    stored = {}
+    for field, value in applicable_targets(metrics, targets).items():
+        stored[field] = value if _is_set(value) else None
+    return stored
+
+
 def find_target_problems(
     metrics: str, targets: Mapping[str, float | None]
 ) -> list[str]:

@@ -42,6 +42,7 @@ known-first-party = ["app", "tests", "seed"]
 "tests/**" = ["PLR2004"]  # magic numbers are fine in assertions
 "app/constants/**" = ["E501"]  # prose and data tables
 "app/services/ai_builder.py" = ["E501"]  # the prompt text
+"app/services/plan_proposals/prompt.py" = ["E501"]  # the prompt text
 "app/routers/workouts.py" = ["N803"]  # query parameters are camelCase in the API
 "app/schemas/**" = ["RUF012"]  # pydantic copies mutable defaults per instance
 "app/services/demo.py" = ["PLR0912", "PLR0915", "PLR2004", "E501"]  # fixture validator

@@ -1,5 +1,9 @@
+import hashlib
+
+import jwt
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from jwt.exceptions import InvalidTokenError
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 
@@ -14,6 +18,29 @@ def client_ip(request: Request) -> str:
         if len(hops) >= trusted:
             return hops[-trusted]
     return request.client.host if request.client else "unknown"
+
+
+def user_or_client_ip(request: Request) -> str:
+    """The signed-in user, so a limit is counted per user, not per address.
+
+    Falls back to the address when the request has no valid token; the route's
+    own authentication still rejects such a request.
+    """
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        return client_ip(request)
+    try:
+        payload = jwt.decode(
+            token, settings.secret_key, algorithms=[settings.algorithm]
+        )
+    except InvalidTokenError:
+        return client_ip(request)
+    subject = payload.get("sub")
+    if not subject:
+        return client_ip(request)
+    # The subject is the user's email, so only its hash goes into the key.
+    subject_hash = hashlib.sha256(str(subject).encode()).hexdigest()
+    return f"user:{subject_hash}"
 
 
 limiter = Limiter(
