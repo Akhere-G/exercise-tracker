@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/componentUtils";
+import type { Plan } from "@/src/features/plans/types";
 import { applyProposal, discardProposal } from "../actions";
 import type { PlanProposal } from "../types";
 import {
@@ -11,20 +12,37 @@ import {
   blockedChangeIds,
   groupChanges,
   initialSelection,
+  newPlanDefaults,
   toggleChange,
+  type NewPlanDetails,
 } from "../utils";
 import ChangeDescription from "./ChangeDescription";
+import NewPlanFromProposalForm from "./NewPlanFromProposalForm";
 
-/** The pending recommendation: tick the changes to keep, then apply them. */
+/**
+ * The pending recommendation: tick the changes to keep, then apply them to
+ * the plan or put them in a new plan. A finished plan can only get a new plan.
+ */
 export default function ProposalReview({
   proposal,
+  plan,
+  routineCount,
+  activePlan,
 }: {
   proposal: PlanProposal;
+  plan: Plan;
+  /** How many routines the plan still has; null when unknown. */
+  routineCount: number | null;
+  /** The user's active plan, which may be this plan or another. */
+  activePlan: Plan | null;
 }) {
   const [selected, setSelected] = useState(() =>
     initialSelection(proposal.changes),
   );
   const [isBusy, setIsBusy] = useState(false);
+  // Set while the new plan form is open, filled from the ticks at the time.
+  const [newPlan, setNewPlan] = useState<NewPlanDetails | null>(null);
+  const isFinished = plan.status === "finished";
   const router = useRouter();
   const blocked = blockedChangeIds(proposal.changes, selected);
   // A refresh can mark a ticked change out of date; it is no longer applied.
@@ -34,11 +52,23 @@ export default function ProposalReview({
   const toggle = (changeId: string) =>
     setSelected((current) => toggleChange(proposal.changes, current, changeId));
 
+  // Applied in the order the changes are listed.
+  const applicableChanges = proposal.changes.filter((change) =>
+    applicable.has(change.id),
+  );
+  const changeIds = applicableChanges.map((change) => change.id);
+
+  const openNewPlan = () =>
+    setNewPlan(
+      newPlanDefaults({
+        original: plan,
+        activePlan,
+        selectedChanges: applicableChanges,
+        today: new Date(),
+      }),
+    );
+
   const apply = async () => {
-    // Applied in the order the changes are listed.
-    const changeIds = proposal.changes
-      .filter((change) => applicable.has(change.id))
-      .map((change) => change.id);
     setIsBusy(true);
     const response = await applyProposal(
       proposal.planId,
@@ -103,7 +133,7 @@ export default function ProposalReview({
                         type="checkbox"
                         className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                         checked={applicable.has(change.id)}
-                        disabled={isBlocked || isBusy}
+                        disabled={isBlocked || isBusy || newPlan !== null}
                         onChange={() => toggle(change.id)}
                       />
                       <span className="flex min-w-0 flex-col gap-1">
@@ -142,25 +172,53 @@ export default function ProposalReview({
         </div>
       )}
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={isBusy}
-          onClick={discard}
-        >
-          Discard
-        </Button>
-        {proposal.changes.length > 0 && (
+      {isFinished && (
+        <p className="text-sm text-muted-foreground">
+          This plan is finished, so the changes go into a new plan.
+        </p>
+      )}
+
+      {newPlan ? (
+        <NewPlanFromProposalForm
+          original={plan}
+          routineCount={routineCount}
+          addsRoutines={applicableChanges.some(
+            (change) => change.kind === "addRoutine",
+          )}
+          proposalId={proposal.id}
+          changeIds={changeIds}
+          defaults={newPlan}
+          onCancel={() => setNewPlan(null)}
+        />
+      ) : (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
-            disabled={isBusy || applicable.size === 0}
-            onClick={apply}
+            variant="secondary"
+            disabled={isBusy}
+            onClick={discard}
           >
-            Apply selected
+            Discard
           </Button>
-        )}
-      </div>
+          <Button
+            type="button"
+            variant={isFinished ? "default" : "secondary"}
+            disabled={isBusy}
+            onClick={openNewPlan}
+          >
+            Create new plan
+          </Button>
+          {!isFinished && proposal.changes.length > 0 && (
+            <Button
+              type="button"
+              disabled={isBusy || applicable.size === 0}
+              onClick={apply}
+            >
+              Apply selected
+            </Button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -81,6 +81,28 @@ describe("describing plan dates", () => {
     });
     expect(describePlanDates(finished)).toBe("5 Jan – 10 Feb");
   });
+
+  it("shows a plan that ended before its start as never started", () => {
+    const replaced = makePlan({
+      status: "finished",
+      endedEarly: true,
+      endedAt: new Date(2026, 0, 2, 12).toISOString(),
+    });
+    expect(describePlanDates(replaced)).toBe(
+      "Never started · was 5 Jan – 2 Mar",
+    );
+    expect(describePlanDates({ ...replaced, endDate: null })).toBe(
+      "Never started · was from 5 Jan",
+    );
+  });
+
+  it("shows a plan that ended on its start day as ended that day", () => {
+    const finished = makePlan({
+      status: "finished",
+      endedAt: new Date(2026, 0, 5, 12).toISOString(),
+    });
+    expect(describePlanDates(finished)).toBe("5 Jan – 5 Jan");
+  });
 });
 
 describe("done this week", () => {

@@ -4,6 +4,7 @@ Weights in a stored proposal are in kg, as routines store them. The coach is
 told weights in the user's unit and replies in it; the service converts.
 """
 
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from pydantic import (
@@ -13,10 +14,12 @@ from pydantic import (
     StringConstraints,
     TypeAdapter,
     model_serializer,
+    model_validator,
 )
 from pydantic.alias_generators import to_camel
 
 from .base import BaseModel, UtcDatetime
+from .plan import check_plan_length
 
 MIN_REQUEST_LENGTH = 10
 MAX_REQUEST_LENGTH = 1000
@@ -40,6 +43,22 @@ class ProposalCreate(BaseModel):
 
 class ProposalApply(BaseModel):
     change_ids: list[str] = Field(max_length=MAX_APPLIED_CHANGE_IDS)
+
+
+class ProposalNewPlan(ProposalApply):
+    """Apply the ticked changes to a copy of the plan, as a new plan.
+
+    The name and dates are the user's and win over any ticked name or end date.
+    """
+
+    name: str = Field(min_length=1, max_length=255)
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def validate_length(self) -> "ProposalNewPlan":
+        check_plan_length(self.start_date, self.end_date)
+        return self
 
 
 # --- what the API returns -----------------------------------------------------
@@ -191,6 +210,8 @@ class PlanProposal(BaseModel):
     changes: list[ProposalChange]
     skipped: list[SkippedChange]
     applied_change_ids: list[str]
+    # The plan made from this proposal; null unless it was applied as a new plan.
+    created_plan_id: int | None = None
     created_at: UtcDatetime
 
 

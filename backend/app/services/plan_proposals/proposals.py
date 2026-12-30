@@ -62,8 +62,11 @@ def _conflict(detail: str) -> HTTPException:
 
 
 def require_open_plan(plan: Plan) -> None:
+    """A finished plan's recommendation can only be made into a new plan."""
     if plan.status == FINISHED:
-        raise _conflict("Recommendations are only for active and upcoming plans.")
+        raise _conflict(
+            "A finished plan cannot change. Create a new plan from this instead."
+        )
 
 
 def prepare_coach_request(
@@ -114,6 +117,7 @@ def to_response(proposal: PlanProposal, state: PlanState | None) -> PlanProposal
             "changes": changes,
             "skipped": proposal.skipped,
             "applied_change_ids": proposal.applied_change_ids,
+            "created_plan_id": proposal.created_plan_id,
             "created_at": proposal.created_at,
         }
     )
@@ -148,7 +152,6 @@ def create_proposal(
     db: Session, user_id: int, plan_id: int, request_text: str, today: date
 ) -> PlanProposalOut:
     plan = plan_service.get_plan_or_404(db, user_id, plan_id)
-    require_open_plan(plan)
     coach_request = prepare_coach_request(db, user_id, plan, request_text, today)
     # Ends the read transaction (keeping a profile made on first use).
     db.commit()
@@ -157,7 +160,6 @@ def create_proposal(
     reply = read_reply(raw)
 
     plan = plan_service.get_plan_or_404(db, user_id, plan_id)
-    require_open_plan(plan)
     state = load_plan_state(db, plan)
     context = DraftContext(
         state=state,

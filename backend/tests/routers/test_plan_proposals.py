@@ -244,14 +244,6 @@ def test_an_upcoming_plan_can_get_a_proposal(client, auth_headers, reply):
     assert propose(client, auth_headers, upcoming["id"]).status_code == 201
 
 
-def test_a_finished_plan_cannot_get_a_proposal(client, auth_headers, plan, reply):
-    client.post(f"/api/plans/{plan['id']}/end", json={}, headers=auth_headers)
-    reply(coach())
-
-    assert propose(client, auth_headers, plan["id"]).status_code == 409
-    assert reply.calls == 0
-
-
 @pytest.mark.parametrize("text", ["too short", "x" * 1001, "   " + "a" * 5 + "   "])
 def test_the_request_must_be_10_to_1000_characters(
     client, auth_headers, plan, reply, text

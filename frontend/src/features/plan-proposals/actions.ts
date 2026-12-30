@@ -2,7 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { api, handleApiError } from "@/src/lib/axios";
 import { ActionResponse } from "@/src/lib/apiTypes";
-import { recommendSchema, type RecommendSchema } from "./schema";
+import {
+  newPlanSchema,
+  recommendSchema,
+  type NewPlanSchema,
+  type RecommendSchema,
+} from "./schema";
 import type { PlanProposal } from "./types";
 import { recommendPath } from "./utils";
 
@@ -63,6 +68,34 @@ export const discardProposal = async (
       `/plans/${planId}/proposals/${proposalId}/discard`,
     );
     revalidatePath(recommendPath(planId));
+    return { success: true, data: response.data };
+  } catch (err) {
+    return handleApiError<PlanProposal>(err);
+  }
+};
+
+/** Apply the ticked changes to a copy of the plan, as a new plan. */
+export const createPlanFromProposal = async (
+  planId: number,
+  proposalId: number,
+  changeIds: string[],
+  data: NewPlanSchema,
+): Promise<ActionResponse<PlanProposal>> => {
+  let details: NewPlanSchema;
+  try {
+    details = newPlanSchema.validateSync(data);
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Check the new plan.",
+    };
+  }
+  try {
+    const response = await api.post<PlanProposal>(
+      `/plans/${planId}/proposals/${proposalId}/create-plan`,
+      { changeIds, ...details },
+    );
+    refreshAfterApply(planId);
     return { success: true, data: response.data };
   } catch (err) {
     return handleApiError<PlanProposal>(err);

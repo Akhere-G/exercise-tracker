@@ -1,4 +1,11 @@
-import type { ProposalChange } from "./types";
+import {
+  DEFAULT_PLAN_DAYS,
+  MAX_PLAN_DAYS,
+  MIN_PLAN_DAYS,
+} from "../plans/schema";
+import type { Plan } from "../plans/types";
+import { addDays, daysBetween, toIsoDate } from "../plans/utils";
+import type { PlanField, ProposalChange } from "./types";
 
 /** The page where the user asks the coach to recommend changes to a plan. */
 export const recommendPath = (planId: number) => `/plans/recommend/${planId}`;
@@ -136,4 +143,110 @@ export function groupChanges(changes: ProposalChange[]): ChangeGroup[] {
   return [plan, ...routines.values(), added].filter(
     (group) => group.changes.length > 0,
   );
+}
+
+export interface NewPlanDetails {
+  name: string;
+  /** YYYY-MM-DD */
+  startDate: string;
+  /** YYYY-MM-DD */
+  endDate: string;
+}
+
+/** The new value of a ticked change to a plan field, when it is a string. */
+function tickedPlanValue(
+  selectedChanges: ProposalChange[],
+  field: PlanField,
+): string | null {
+  for (const change of selectedChanges) {
+    const isThatField = change.kind === "planField" && change.field === field;
+    if (isThatField && typeof change.newValue === "string") {
+      return change.newValue;
+    }
+  }
+  return null;
+}
+
+/** The latest of some YYYY-MM-DD dates, which sort as text. */
+function latestDate(dates: string[]): string {
+  let latest = dates[0];
+  for (const date of dates) {
+    if (date > latest) latest = date;
+  }
+  return latest;
+}
+
+/**
+ * The new plan starts once another active plan has ended (and not before an
+ * upcoming original was due); otherwise today, or an upcoming original's day.
+ */
+function newPlanStart(
+  original: Plan,
+  activePlan: Plan | null,
+  todayIso: string,
+): string {
+  const otherActivePlan =
+    activePlan && activePlan.id !== original.id ? activePlan : null;
+  if (otherActivePlan) {
+    const earliestStarts = [addDays(todayIso, 1)];
+    if (otherActivePlan.endDate) {
+      earliestStarts.push(addDays(otherActivePlan.endDate, 1));
+    }
+    if (original.status === "upcoming") earliestStarts.push(original.startDate);
+    return latestDate(earliestStarts);
+  }
+  if (original.status === "upcoming") {
+    return latestDate([original.startDate, todayIso]);
+  }
+  return todayIso;
+}
+
+/** The original's length in days, kept within what a plan may last. */
+function originalLength(original: Plan): number {
+  if (!original.endDate) return DEFAULT_PLAN_DAYS;
+  const days = daysBetween(original.startDate, original.endDate);
+  return Math.min(Math.max(days, MIN_PLAN_DAYS), MAX_PLAN_DAYS);
+}
+
+/** A ticked end date, else the original's, if it fits; else the original's length. */
+function newPlanEnd(
+  original: Plan,
+  selectedChanges: ProposalChange[],
+  startDate: string,
+): string {
+  const target =
+    tickedPlanValue(selectedChanges, "endDate") ?? original.endDate;
+  const fits =
+    target !== null &&
+    target >= addDays(startDate, MIN_PLAN_DAYS) &&
+    target <= addDays(startDate, MAX_PLAN_DAYS);
+  if (fits) return target;
+  return addDays(startDate, originalLength(original));
+}
+
+const REVISED_SUFFIX = " (revised)";
+
+/** "<name> (revised)", without stacking the suffix on a plan already revised. */
+const revisedName = (name: string): string =>
+  name.endsWith(REVISED_SUFFIX) ? name : `${name}${REVISED_SUFFIX}`;
+
+/** What the new plan form starts with, from the original and the ticked changes. */
+export function newPlanDefaults({
+  original,
+  activePlan,
+  selectedChanges,
+  today,
+}: {
+  original: Plan;
+  activePlan: Plan | null;
+  selectedChanges: ProposalChange[];
+  today: Date;
+}): NewPlanDetails {
+  const startDate = newPlanStart(original, activePlan, toIsoDate(today));
+  return {
+    name:
+      tickedPlanValue(selectedChanges, "name") ?? revisedName(original.name),
+    startDate,
+    endDate: newPlanEnd(original, selectedChanges, startDate),
+  };
 }

@@ -249,8 +249,14 @@ def group_item_changes(
     return by_routine
 
 
-def write_changes(db: Session, plan: Plan, selected: Sequence[ProposalChange]) -> None:
-    routines = {routine.id: routine for routine in load_plan_routines(db, plan.id)}
+def write_changes(
+    db: Session,
+    plan: Plan,
+    selected: Sequence[ProposalChange],
+    routines: dict[int, Routine],
+) -> None:
+    """Make the changes to the plan and to the routines, keyed by the id each
+    change names (the plan's own routines, or copies of them)."""
     for change in selected:
         if isinstance(change, PlanFieldChange):
             apply_plan_field(plan, change)
@@ -279,7 +285,8 @@ def apply_selected(
         check_none_stale(selected, state)
         check_routine_count(selected, state)
         claim_proposal(db, proposal.id, [change.id for change in selected])
-        write_changes(db, plan, selected)
+        routines = {routine.id: routine for routine in load_plan_routines(db, plan.id)}
+        write_changes(db, plan, selected, routines)
         db.commit()
     except Exception:
         db.rollback()

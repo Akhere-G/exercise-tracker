@@ -48,3 +48,11 @@ class PlanProposal(Base, AuditMixin):
     changes: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     skipped: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     applied_change_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    # The plan made from this proposal, when it was applied as a new plan.
+    created_plan_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey(
+            "plans.id", ondelete="SET NULL", name="fk_plan_proposals_created_plan_id"
+        ),
+        nullable=True,
+    )
