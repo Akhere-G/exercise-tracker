@@ -126,8 +126,8 @@ def routines_in(client, headers, plan_id):
     return [routine for routine in routines if routine["planId"] == plan_id]
 
 
-def end(client, headers, plan_id, **body):
-    response = client.post(f"/api/plans/{plan_id}/end", json=body, headers=headers)
+def end(client, headers, plan_id):
+    response = client.post(f"/api/plans/{plan_id}/end", headers=headers)
     assert response.status_code == 200, response.text
 
 
@@ -547,8 +547,7 @@ def test_a_finished_plans_proposal_cannot_be_applied_to_it(
 
 
 def test_a_finished_plans_routines_are_copied(client, auth_headers, plan, push, reply):
-    # Ending a plan detaches its routines unless they are not kept in use.
-    end(client, auth_headers, plan["id"], keepRoutines=False)
+    end(client, auth_headers, plan["id"])
     reply(coach(rename_push(push)))
     proposal = proposed(client, auth_headers, plan["id"])
 
@@ -832,29 +831,3 @@ def test_every_field_of_a_routine_and_its_items_is_copied(
     for original_item, copied_item in zip(original_items, copied_items, strict=True):
         for field in item_fields:
             assert copied_item[field] == original_item[field], field
-
-
-def test_a_plan_ended_the_default_way_gives_only_added_routines(
-    client, auth_headers, plan, push, reply, known_id
-):
-    end(client, auth_headers, plan["id"])
-    assert routines_in(client, auth_headers, plan["id"]) == []
-    reply(
-        coach(
-            {
-                "kind": "addRoutine",
-                "name": "Legs",
-                "day": 3,
-                "items": [coach_item(known_id, sets=4, reps=8)],
-                "reason": "You asked for a leg day.",
-            }
-        )
-    )
-    proposal = proposed(client, auth_headers, plan["id"])
-
-    result = created(client, auth_headers, plan["id"], proposal["id"], ids(proposal))
-
-    names = [
-        r["name"] for r in routines_in(client, auth_headers, result["createdPlanId"])
-    ]
-    assert names == ["Legs"]

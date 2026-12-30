@@ -125,11 +125,7 @@ def test_ending_a_plan_lets_a_new_one_start(client, auth_headers):
     first = _create_plan(client, auth_headers)
     refused = client.post("/api/plans", json=_plan_payload(), headers=auth_headers)
 
-    ended = client.post(
-        f"/api/plans/{first['id']}/end",
-        json={"keepRoutines": True},
-        headers=auth_headers,
-    )
+    ended = client.post(f"/api/plans/{first['id']}/end", headers=auth_headers)
     second = client.post("/api/plans", json=_plan_payload(), headers=auth_headers)
 
     assert refused.status_code == 409

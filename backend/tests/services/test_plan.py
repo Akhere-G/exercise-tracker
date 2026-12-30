@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.models import Plan, Routine
-from app.schemas.plan import PlanCreate, PlanEnd, PlanUpdate
+from app.schemas.plan import PlanCreate, PlanUpdate
 from app.services import plan as plan_service
 from app.workers import scheduler
 
@@ -107,39 +107,34 @@ def test_only_an_upcoming_plan_can_be_started(db, user):
     assert error.value.status_code == 409
 
 
-def test_ending_early_keeps_the_routines_in_use_without_a_plan(db, user):
+def test_ending_early_keeps_the_routines_with_the_plan(db, user):
     plan = _create(db, user)
     routine = _add_routine(db, user, plan)
     now = datetime(2026, 11, 4, 12, tzinfo=UTC)
 
-    ended = plan_service.end_plan(db, user.id, plan.id, PlanEnd(), now)
+    ended = plan_service.end_plan(db, user.id, plan.id, now)
 
     db.refresh(routine)
     assert ended.status == "finished"
     assert ended.ended_early is True
     assert ended.ended_at == datetime(2026, 11, 4, 12)
-    assert routine.plan_id is None
+    assert routine.plan_id == plan.id
 
 
-def test_ending_on_time_can_put_the_routines_away_with_the_plan(db, user):
+def test_ending_on_time_is_not_early(db, user):
     plan = _create(db, user)
-    routine = _add_routine(db, user, plan)
     now = datetime(2026, 12, 16, 12, tzinfo=UTC)
 
-    ended = plan_service.end_plan(
-        db, user.id, plan.id, PlanEnd(keep_routines=False), now
-    )
+    ended = plan_service.end_plan(db, user.id, plan.id, now)
 
-    db.refresh(routine)
     assert ended.ended_early is False
-    assert routine.plan_id == plan.id
 
 
 def test_only_the_active_plan_can_be_ended(db, user):
     plan = _create(db, user, start_date=date(2026, 11, 2), end_date=date(2026, 12, 28))
 
     with pytest.raises(HTTPException) as error:
-        plan_service.end_plan(db, user.id, plan.id, PlanEnd(), datetime.now(UTC))
+        plan_service.end_plan(db, user.id, plan.id, datetime.now(UTC))
 
     assert error.value.status_code == 409
 
@@ -157,7 +152,7 @@ def test_an_end_date_too_close_to_the_start_is_refused(db, user):
 
 def test_a_finished_plans_end_date_cannot_change(db, user):
     plan = _create(db, user)
-    plan_service.end_plan(db, user.id, plan.id, PlanEnd(), datetime.now(UTC))
+    plan_service.end_plan(db, user.id, plan.id, datetime.now(UTC))
 
     with pytest.raises(HTTPException) as error:
         plan_service.update_plan(
@@ -193,9 +188,7 @@ def test_routines_put_away_with_a_finished_plan_are_not_reminded(db, user):
     plan = _create(db, user)
     reminder_columns = {"start_time": time(7, 0, tzinfo=UTC)}
     _add_routine(db, user, plan, **reminder_columns)
-    plan_service.end_plan(
-        db, user.id, plan.id, PlanEnd(keep_routines=False), datetime.now(UTC)
-    )
+    plan_service.end_plan(db, user.id, plan.id, datetime.now(UTC))
     _add_routine(db, user, None, **reminder_columns)
     monday_morning = datetime(2026, 10, 19, 6, 30, tzinfo=UTC)
 
