@@ -40,7 +40,8 @@ export function planEndDate(startDate: string, weeks: number): string {
   return addDays(startDate, weeks * 7);
 }
 
-function daysBetween(from: string, to: string): number {
+/** Whole days from one YYYY-MM-DD date to another. */
+export function daysBetween(from: string, to: string): number {
   return Math.round(
     (parseDate(to).getTime() - parseDate(from).getTime()) / DAY_MS,
   );
@@ -83,9 +84,15 @@ export function formatPlanDate(isoDate: string): string {
 
 export function describePlanDates(plan: Plan): string {
   const start = formatPlanDate(plan.startDate);
-  // A finished plan shows the day it really ended, early or late.
   if (plan.status === "finished" && plan.endedAt) {
-    return `${start} – ${formatPlanDate(toIsoDate(new Date(plan.endedAt)))}`;
+    const endedOn = toIsoDate(new Date(plan.endedAt));
+    // Ended before its start: an upcoming plan replaced before it began.
+    if (endedOn < plan.startDate) {
+      if (!plan.endDate) return `Never started · was from ${start}`;
+      return `Never started · was ${start} – ${formatPlanDate(plan.endDate)}`;
+    }
+    // A finished plan shows the day it really ended, early or late.
+    return `${start} – ${formatPlanDate(endedOn)}`;
   }
   if (!plan.endDate) return `Since ${start}`;
   return `${start} – ${formatPlanDate(plan.endDate)}`;

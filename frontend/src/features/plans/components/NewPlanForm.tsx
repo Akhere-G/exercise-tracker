@@ -18,7 +18,7 @@ import { track } from "@/src/features/analytics/utils";
 import ChoiceGrid from "@/src/features/onboarding/components/ChoiceGrid";
 import { GOALS } from "@/src/features/onboarding/options";
 import { createPlan } from "../actions";
-import { planSchema, type PlanSchema } from "../schema";
+import { DEFAULT_PLAN_WEEKS, planSchema, type PlanSchema } from "../schema";
 import type { CheckinFrequency, PlanFocus } from "../types";
 import {
   CHECKIN_LABELS,
@@ -29,7 +29,6 @@ import {
 } from "../utils";
 
 const LENGTH_CHOICES = [4, 6, 8, 12];
-const DEFAULT_WEEKS = 8;
 const CHECKIN_CHOICES: CheckinFrequency[] = ["weekly", "fortnightly", "none"];
 
 export default function NewPlanForm({
@@ -46,7 +45,7 @@ export default function NewPlanForm({
         name: `${FOCUS_LABELS[defaultFocus]} block`,
         focus: defaultFocus,
         startDate: toIsoDate(new Date()),
-        weeks: DEFAULT_WEEKS,
+        weeks: DEFAULT_PLAN_WEEKS,
         checkinFrequency: "weekly",
       },
     });

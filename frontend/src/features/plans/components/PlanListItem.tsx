@@ -54,11 +54,9 @@ export default function PlanListItem({
         </span>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-        {plan.status !== "finished" && (
-          <Button variant="secondary" asChild>
-            <Link href={recommendPath(plan.id)}>Recommend changes</Link>
-          </Button>
-        )}
+        <Button variant="secondary" asChild>
+          <Link href={recommendPath(plan.id)}>Recommend changes</Link>
+        </Button>
         {plan.status === "upcoming" && canStart && (
           <Button variant="secondary" onClick={start} disabled={isStarting}>
             Start now

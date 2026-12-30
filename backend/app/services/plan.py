@@ -97,17 +97,25 @@ def get_current_plan(db: Session, user_id: int, today: date) -> Plan | None:
     return due_plan
 
 
-def create_plan(db: Session, user_id: int, data: PlanCreate, today: date) -> Plan:
-    starts_now = data.start_date <= today
+def status_for_new_plan(
+    db: Session, user_id: int, start_date: date, today: date
+) -> str:
+    """A new plan starting by today is active, so no other plan may be."""
+    starts_now = start_date <= today
     if starts_now and get_active_plan(db, user_id) is not None:
         raise _conflict(ACTIVE_PLAN_TAKEN)
+    return ACTIVE if starts_now else UPCOMING
+
+
+def create_plan(db: Session, user_id: int, data: PlanCreate, today: date) -> Plan:
+    plan_status = status_for_new_plan(db, user_id, data.start_date, today)
 
     try:
         plan = Plan(
             user_id=user_id,
             name=data.name,
             focus=data.focus,
-            status=ACTIVE if starts_now else UPCOMING,
+            status=plan_status,
             source=MANUAL_SOURCE,
             start_date=data.start_date,
             end_date=data.end_date,
@@ -177,6 +185,13 @@ def _detach_routines(db: Session, plan_id: int) -> None:
     )
 
 
+def mark_finished(plan: Plan, now: datetime) -> None:
+    """Finish the plan now; it ended early if that is before its end date."""
+    plan.status = FINISHED
+    plan.ended_at = now.astimezone(UTC).replace(tzinfo=None)
+    plan.ended_early = plan.end_date is not None and now.date() < plan.end_date
+
+
 def end_plan(
     db: Session, user_id: int, plan_id: int, data: PlanEnd, now: datetime
 ) -> Plan:
@@ -184,11 +199,8 @@ def end_plan(
     if plan.status != ACTIVE:
         raise _conflict("Only the active plan can be ended.")
 
-    today = now.date()
     try:
-        plan.status = FINISHED
-        plan.ended_at = now.astimezone(UTC).replace(tzinfo=None)
-        plan.ended_early = plan.end_date is not None and today < plan.end_date
+        mark_finished(plan, now)
         if data.keep_routines:
             _detach_routines(db, plan.id)
         db.commit()

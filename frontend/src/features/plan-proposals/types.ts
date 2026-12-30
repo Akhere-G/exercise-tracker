@@ -143,5 +143,7 @@ export interface PlanProposal {
   changes: ProposalChange[];
   skipped: SkippedChange[];
   appliedChangeIds: string[];
+  /** The plan made from this recommendation; null unless one was. */
+  createdPlanId: number | null;
   createdAt: string;
 }
