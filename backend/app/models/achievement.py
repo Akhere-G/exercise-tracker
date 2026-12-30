@@ -32,7 +32,7 @@ class Achievement(Base, AuditMixin):
     description: Mapped[str] = mapped_column(String(255))
     type: Mapped[str] = mapped_column(String(50), index=True)
     icon: Mapped[str] = mapped_column(String(50))
-    criteria: Mapped[str] = mapped_column(String(255))
+    criteria: Mapped[str | None] = mapped_column(String(255), nullable=True)
     user_achievements: Mapped[list["UserAchievement"]] = relationship(
         "UserAchievement", back_populates="achievement"
     )
