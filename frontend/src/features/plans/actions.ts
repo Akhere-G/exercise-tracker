@@ -63,12 +63,9 @@ export const setPlanEndDate = async (
 
 export const endPlan = async (
   planId: number,
-  keepRoutines: boolean,
 ): Promise<ActionResponse<Plan>> => {
   try {
-    const response = await api.post<Plan>(`/plans/${planId}/end`, {
-      keepRoutines,
-    });
+    const response = await api.post<Plan>(`/plans/${planId}/end`);
     refreshPlanPages();
     return { success: true, data: response.data };
   } catch (err) {

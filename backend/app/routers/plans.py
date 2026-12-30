@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.schemas.plan import Plan, PlanCreate, PlanEnd, PlanUpdate
+from app.schemas.plan import Plan, PlanCreate, PlanUpdate
 from app.services import plan as plan_service
 from app.services import user as user_service
 
@@ -47,8 +47,8 @@ def start_plan(user: CurrentUser, db: Database, plan_id: int):
 
 
 @router.post("/{plan_id}/end", response_model=Plan)
-def end_plan(user: CurrentUser, db: Database, plan_id: int, data: PlanEnd):
-    return plan_service.end_plan(db, user.id, plan_id, data, datetime.now(UTC))
+def end_plan(user: CurrentUser, db: Database, plan_id: int):
+    return plan_service.end_plan(db, user.id, plan_id, datetime.now(UTC))
 
 
 @router.delete("/{plan_id}")

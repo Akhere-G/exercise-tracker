@@ -137,7 +137,10 @@ export default function ProposalReview({
                         onChange={() => toggle(change.id)}
                       />
                       <span className="flex min-w-0 flex-col gap-1">
-                        <ChangeDescription change={change} />
+                        <ChangeDescription
+                          change={change}
+                          planFinished={isFinished}
+                        />
                         {change.reason && (
                           <span className="text-muted-foreground break-words">
                             {change.reason}

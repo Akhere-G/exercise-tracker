@@ -26,8 +26,10 @@ function OldToNew({ from, to }: { from: string; to: string }) {
 /** What a change does, in words, with weights in the user's unit. */
 export default function ChangeDescription({
   change,
+  planFinished,
 }: {
   change: ProposalChange;
+  planFinished: boolean;
 }) {
   const unit = useWeightUnit();
 
@@ -87,9 +89,15 @@ export default function ChangeDescription({
     case "deleteRoutine":
       return (
         <span className="flex flex-col gap-0.5">
-          <span>
-            Delete <strong>{change.routineName}</strong>
-          </span>
+          {planFinished ? (
+            <span>
+              Leave <strong>{change.routineName}</strong> out of the new plan
+            </span>
+          ) : (
+            <span>
+              Delete <strong>{change.routineName}</strong>
+            </span>
+          )}
           <span className="text-muted-foreground">
             {change.workoutCount}{" "}
             {change.workoutCount === 1 ? "workout" : "workouts"} logged; history

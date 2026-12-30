@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Plan, Routine
 from app.models.plan import ACTIVE, FINISHED, UPCOMING
-from app.schemas.plan import PlanCreate, PlanEnd, PlanUpdate, check_plan_length
+from app.schemas.plan import PlanCreate, PlanUpdate, check_plan_length
 
 MANUAL_SOURCE = "manual"
 ACTIVE_PLAN_TAKEN = "You already have an active plan. End it before starting another."
@@ -192,17 +192,13 @@ def mark_finished(plan: Plan, now: datetime) -> None:
     plan.ended_early = plan.end_date is not None and now.date() < plan.end_date
 
 
-def end_plan(
-    db: Session, user_id: int, plan_id: int, data: PlanEnd, now: datetime
-) -> Plan:
+def end_plan(db: Session, user_id: int, plan_id: int, now: datetime) -> Plan:
     plan = get_plan_or_404(db, user_id, plan_id)
     if plan.status != ACTIVE:
         raise _conflict("Only the active plan can be ended.")
 
     try:
         mark_finished(plan, now)
-        if data.keep_routines:
-            _detach_routines(db, plan.id)
         db.commit()
         db.refresh(plan)
     except Exception:

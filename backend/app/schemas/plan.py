@@ -55,12 +55,6 @@ class PlanUpdate(BaseModel):
     )
 
 
-class PlanEnd(BaseModel):
-    """keep_routines leaves the plan's routines in use as routines without a plan."""
-
-    keep_routines: bool = True
-
-
 class Plan(BaseModel):
     id: int
     name: str
