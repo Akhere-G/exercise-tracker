@@ -22,6 +22,8 @@ ignore = [
     "PLC0415",  # a few imports sit inside functions to avoid import cycles
     "PLR0917",  # FastAPI route parameters are positional by nature
     "N818",  # AIUnavailable is a public name used across the API
+    "C400", "C401", "C402", "C403", "C404", "C417",  # house rules forbid comprehensions
+    "PERF401", "PERF403",  # house rules forbid comprehensions
 ]
 
 [lint.flake8-bugbear]
